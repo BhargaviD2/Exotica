@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1a3d1c">
+<title>Exotica Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1a;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.hdr{background:#1a3d1c;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.brand-name{font-size:19px;font-weight:800;color:#fff;letter-spacing:2px;text-transform:uppercase;line-height:1}
+.brand-sub{font-size:9px;color:rgba(255,255,255,.55);letter-spacing:3px;text-transform:uppercase;margin-top:3px}
+.hdr-btn{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:18px;padding:6px 12px;font-size:12px;cursor:pointer}
+.view{display:none}.view.active{display:block}
+.wrap{max-width:720px;margin:0 auto;padding:14px}
+
+/* login */
+.login{max-width:360px;margin:40px auto;background:#fff;border-radius:16px;padding:24px;border:.5px solid #e4dfd5}
+.login h2{font-size:20px;margin-bottom:6px}
+.login p{font-size:13px;color:#888;margin-bottom:16px}
+.inp{width:100%;border:1.5px solid #e0dbd0;border-radius:10px;padding:12px;font-size:15px;outline:none;background:#fff}
+.inp:focus{border-color:#1a3d1c}
+.btn{background:#1a3d1c;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.btn:disabled{opacity:.55}
+.btn.full{width:100%;margin-top:12px}
+.btn.light{background:#eef3ea;color:#1a3d1c}
+.err{color:#c0392b;font-size:13px;margin-top:10px;min-height:16px}
+
+/* bars */
+.tabs{display:flex;gap:6px;background:#fff;border-radius:12px;padding:4px;border:.5px solid #e4dfd5;margin-bottom:12px}
+.tab{flex:1;border:none;background:transparent;padding:10px;border-radius:9px;font-weight:700;color:#777;cursor:pointer;font-size:14px}
+.tab.active{background:#1a3d1c;color:#fff}
+.tab .cnt{background:#cf4e24;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:5px}
+.statusbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#888;margin-bottom:10px;flex-wrap:wrap}
+.shop-open{display:flex;align-items:center;gap:8px;font-weight:700;color:#1a3d1c;cursor:pointer;user-select:none}
+.banner{background:#fff4e0;border:1px solid #f0d9a8;color:#7a5200;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px;display:none}
+.banner.bad{background:#fdecea;border-color:#f3c2bc;color:#9b2c1f}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1.5px solid #e0dbd0;background:#fff;border-radius:18px;padding:6px 12px;font-size:12px;font-weight:700;color:#666;white-space:nowrap;cursor:pointer}
+.chip.active{border-color:#1a3d1c;background:#1a3d1c;color:#fff}
+.search{margin-bottom:10px}
+
+/* order cards */
+.ord{background:#fff;border-radius:14px;border:.5px solid #e4dfd5;padding:13px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ord.new{border:2px solid #cf4e24;box-shadow:0 0 0 3px rgba(207,78,36,.12)}
+.ord-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ord-id{font-weight:800;font-size:14px}
+.ord-time{font-size:11px;color:#999;margin-top:2px}
+.new-tag{background:#cf4e24;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.mode{font-size:11px;font-weight:800;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.mode.del{background:#e5f0ff;color:#1b4f9c}.mode.pick{background:#eef3ea;color:#1a3d1c}
+.cust{margin-top:9px;font-size:14px}
+.cust b{font-size:15px}
+.addr{font-size:13px;color:#555;margin-top:3px;white-space:pre-wrap}
+.acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.act{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12px;font-weight:700;border-radius:8px;padding:7px 10px;border:1px solid #e0dbd0;color:#1a3d1c;background:#fff}
+.act.wa{color:#128c4b;border-color:#bfe5cf}
+.items{margin-top:10px;background:#fbf9f2;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.55}
+.items .it-mr{color:#999;font-size:12px}
+.note{margin-top:8px;font-size:13px;background:#fff4e0;border-radius:8px;padding:7px 10px;color:#7a5200;white-space:pre-wrap}
+.ord-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;flex-wrap:wrap}
+.st-sel{border:1.5px solid #e0dbd0;border-radius:9px;padding:8px 10px;font-weight:700;background:#fff;font-size:13px}
+.st-Pending{border-color:#e8a23a;color:#9a5d00}
+.st-Scheduled{border-color:#7a6fd1;color:#4b3fb0}
+.st-Out{border-color:#3b82c4;color:#1b4f9c}
+.st-Delivered{border-color:#5aa864;color:#1a3d1c}
+.st-Cancelled{border-color:#c9c4ba;color:#999}
+.paid{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#555;cursor:pointer}
+.seen-btn{border:none;background:none;color:#cf4e24;font-weight:800;font-size:12px;cursor:pointer;padding:4px}
+.empty{color:#aaa;text-align:center;padding:40px 10px;font-size:14px}
+.saving{opacity:.55;pointer-events:none}
+
+/* toggle */
+.toggle{position:relative;display:inline-block;width:46px;height:26px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.ttrack{position:absolute;inset:0;background:#d6d1c6;border-radius:26px;transition:.2s;cursor:pointer}
+.ttrack:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked+.ttrack{background:#2d8a3e}
+.toggle input:checked+.ttrack:before{transform:translateX(20px)}
+.toggle.sm{width:38px;height:22px}.toggle.sm .ttrack:before{width:16px;height:16px}
+.toggle.sm input:checked+.ttrack:before{transform:translateX(16px)}
+
+/* products */
+.cat-div{font-size:11px;font-weight:800;color:#8a8275;letter-spacing:1px;text-transform:uppercase;margin:16px 2px 8px}
+.prod{background:#fff;border-radius:12px;border:.5px solid #e4dfd5;padding:10px;margin-bottom:8px}
+.prod.off{background:#f7f5f0}
+.prod.off .p-en{color:#999;text-decoration:line-through}
+.p-row{display:flex;align-items:center;gap:10px}
+.p-img{width:44px;height:44px;border-radius:8px;object-fit:contain;background:#fbf9f2;flex-shrink:0}
+.p-ph{width:44px;height:44px;border-radius:8px;background:#f0ece2;flex-shrink:0}
+.p-info{flex:1;min-width:0}
+.p-en{font-weight:700;font-size:14px}
+.p-mr{font-size:12px;color:#999}
+.p-state{font-size:10px;font-weight:800;color:#2d8a3e;text-align:center;margin-top:2px}
+.prod.off .p-state{color:#aaa}
+.names{margin-top:8px;display:flex;gap:6px;align-items:center}
+.names .inp{padding:8px 10px;font-size:13px}
+.names .btn{padding:8px 12px;font-size:12px}
+.names-lbl{font-size:11px;color:#999;margin-top:7px}
+.builtin{font-size:11px;color:#b5ad9e;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:100;display:none;max-width:90%}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div><div class="brand-name">Exotica</div><div class="brand-sub">Admin</div></div>
+  <button class="hdr-btn" id="logoutBtn" style="display:none" onclick="logout()">Sign out</button>
+</div>
+
+<!-- SIGN IN -->
+<div class="view" id="loginView">
+  <div class="login">
+    <h2>Admin sign in</h2>
+    <p>Enter the admin password you set in the Google Sheet's script settings.</p>
+    <input class="inp" type="password" id="pwd" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn full" id="loginBtn" onclick="login()">Sign in</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="view" id="mainView">
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab active" id="tabOrders" onclick="showTab('orders')">Orders<span class="cnt" id="newCount" style="display:none"></span></button>
+      <button class="tab" id="tabProducts" onclick="showTab('products')">Products</button>
+    </div>
+    <div class="banner" id="banner"></div>
+
+    <div id="ordersPane">
+      <div class="statusbar">
+        <label class="shop-open" title="Keeps the screen on and checks for orders every 30 seconds">
+          <span class="toggle sm"><input type="checkbox" id="shopOpen" onchange="setShopOpen(this.checked)"><span class="ttrack"></span></span>
+          Shop open (keep screen on)
+        </label>
+        <span id="lastCheck">—</span>
+      </div>
+      <div class="chips" id="filterChips"></div>
+      <input class="inp search" id="ordSearch" placeholder="Search name, phone, order no…" oninput="renderOrders()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <button class="btn light" style="padding:7px 12px;font-size:12px" onclick="loadOrders(true)">↻ Refresh</button>
+        <button class="seen-btn" id="seenAllBtn" style="display:none" onclick="markAllSeen()">Mark all as seen</button>
+      </div>
+      <div id="ordList"><div class="empty">Loading orders…</div></div>
+    </div>
+
+    <div id="productsPane" style="display:none">
+      <p style="font-size:12px;color:#888;margin-bottom:10px">Switch <b>off</b> to hide a product from the shop. <b>Extra names</b> help customers find it in search (separate with commas, e.g. <i>methi, menthya</i>).</p>
+      <div class="chips" id="prodChips"></div>
+      <input class="inp search" id="prodSearch" placeholder="Search products…" oninput="renderProducts()">
+      <div id="prodList"><div class="empty">Loading products…</div></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="catalog.js"></script>
+<script>
+// ═══════════════════════════════════════
+// EXOTICA ADMIN — orders + product settings, stored in the Google Sheet
+// ═══════════════════════════════════════
+const AK={token:'ex_admin_token',seen:'ex_admin_seen',shopOpen:'ex_admin_shop_open'};
+const POLL_MS=30000;
+const ACTIVE=['Pending','Scheduled','Out for delivery'];
+const FILTERS=[['active','Active'],['Pending','Pending'],['Scheduled','Scheduled'],['Out for delivery','Out for delivery'],['Delivered','Delivered'],['Cancelled','Cancelled'],['all','All']];
+let token=store.get(AK.token,null);
+let orders=[],statuses=['Pending','Scheduled','Out for delivery','Delivered','Cancelled'];
+let seen=new Set(store.get(AK.seen,[])||[]);
+let filter='active',tab='orders',pollTimer=null,lastOk=0,loadingOrders=false,firstLoad=!store.get(AK.seen,null);
+let sheetProducts=null,prodFilter='all',synced=false;
+function $(id){return document.getElementById(id);}
+
+// ─── small UI helpers ───
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600);}
+function banner(msg,bad){const b=$('banner');b.textContent=msg||'';b.className='banner'+(bad?' bad':'');b.style.display=msg?'block':'none';}
+function show(view){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(view).classList.add('active');$('logoutBtn').style.display=view==='mainView'?'':'none';}
+function errText(e){
+  const c=e&&(e.code||e.message);
+  return({NETWORK:'No internet connection — will try again.',NOT_SET_UP:'The Sheet is not set up yet — run "setup" in Apps Script (see SETUP.md).',
+    NO_PASSWORD_SET:'No admin password set yet — add ADMIN_PASSWORD in Apps Script → Project Settings → Script properties.',
+    WRONG_PASSWORD:'Wrong password.',TOO_MANY_TRIES:'Too many wrong tries. Wait 10 minutes.',ORDER_MOVED:'That row was changed in the Sheet. Refreshing…',
+    NO_API:'Not connected: put the Apps Script web-app URL in config.js (see SETUP.md).'})[c]||('Something went wrong ('+c+').');
+}
+async function adminApi(action,data){
+  try{return await api(action,Object.assign({token},data||{}));}
+  catch(e){if(e.code==='NOT_SIGNED_IN'){signedOut();}throw e;}
+}
+
+// ─── sign in / out ───
+async function login(){
+  const pwd=$('pwd').value;if(!pwd)return;
+  $('loginBtn').disabled=true;$('loginErr').textContent='';
+  try{
+    const j=await api('login',{password:pwd});
+    token=j.token;store.set(AK.token,token);$('pwd').value='';
+    start();
+  }catch(e){$('loginErr').textContent=errText(e);}
+  finally{$('loginBtn').disabled=false;}
+}
+function signedOut(){
+  token=null;store.del(AK.token);stopPolling();
+  show('loginView');$('loginErr').textContent='Please sign in again.';
+}
+function logout(){token=null;store.del(AK.token);stopPolling();setShopOpen(false);show('loginView');}
+
+// ─── tabs ───
+function showTab(t){
+  tab=t;
+  $('tabOrders').classList.toggle('active',t==='orders');$('tabProducts').classList.toggle('active',t==='products');
+  $('ordersPane').style.display=t==='orders'?'':'none';$('productsPane').style.display=t==='products'?'':'none';
+  if(t==='products'&&!sheetProducts)loadProducts();
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════
+// ORDERS
+// ═══════════════════════════════════════
+async function loadOrders(manual){
+  if(loadingOrders||!token)return;
+  loadingOrders=true;
+  try{
+    const j=await adminApi('orders');
+    const before=new Set(orders.map(o=>o.id));
+    orders=Array.isArray(j.orders)?j.orders:[];
+    if(Array.isArray(j.statuses))statuses=j.statuses;
+    if(firstLoad){orders.forEach(o=>seen.add(o.id));saveSeen();firstLoad=false;}   // first time on this phone: don't flag old orders
+    const arrived=orders.filter(o=>!seen.has(o.id)&&!before.has(o.id));
+    if(arrived.length&&lastOk)alertNew(arrived.length);
+    lastOk=Date.now();banner('');
+    renderOrdersSafe();
+    if(manual)toast('Up to date');
+  }catch(e){
+    if(e.code!=='NOT_SIGNED_IN')banner(errText(e),true);
+  }finally{loadingOrders=false;updateLastCheck();}
+}
+function updateLastCheck(){
+  $('lastCheck').textContent=lastOk?'Checked '+new Date(lastOk).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'—';
+}
+function saveSeen(){
+  // keep only IDs still in the list so storage never grows without limit
+  const ids=new Set(orders.map(o=>o.id));seen=new Set([...seen].filter(id=>ids.has(id)));
+  store.set(AK.seen,[...seen]);
+}
+function newOrders(){return orders.filter(o=>!seen.has(o.id));}
+function markSeen(id){seen.add(id);saveSeen();renderOrders();}
+function markAllSeen(){orders.forEach(o=>seen.add(o.id));saveSeen();renderOrders();}
+
+function updateCounts(){
+  const n=newOrders().length;
+  $('newCount').textContent=n;$('newCount').style.display=n?'':'none';
+  $('seenAllBtn').style.display=n?'':'none';
+  document.title=(n?'('+n+') ':'')+'Exotica Admin';
+  if('setAppBadge' in navigator){try{n?navigator.setAppBadge(n):navigator.clearAppBadge();}catch(e){}}
+}
+function renderChips(){
+  const count=f=>orders.filter(o=>f==='all'||(f==='active'?ACTIVE.includes(o.status):o.status===f)).length;
+  $('filterChips').innerHTML=FILTERS.map(([k,l])=>`<button class="chip ${filter===k?'active':''}" onclick="setFilter('${esc(k)}')">${esc(l)} (${count(k)})</button>`).join('');
+}
+function setFilter(f){filter=f;renderOrders();}
+
+// Don't redraw while the admin is using a dropdown or typing — redraw when they finish
+function renderOrdersSafe(){
+  const a=document.activeElement;
+  if(a&&$('ordList').contains(a)&&a.tagName==='SELECT'){a.addEventListener('blur',renderOrders,{once:true});updateCounts();return;}
+  renderOrders();
+}
+function fmtTime(iso){
+  const d=new Date(iso);if(isNaN(d))return '';
+  const today=new Date().toDateString()===d.toDateString();
+  return today?'Today '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})
+    :d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function itemsHTML(o){
+  if(Array.isArray(o.items)&&o.items.length){
+    return o.items.map((i,n)=>`${n+1}. <b>${esc(i.en)}</b> <span class="it-mr">${esc(i.mr)}</span> — ${esc(i.size)} × ${esc(i.qty)}`).join('<br>');
+  }
+  return esc(o.itemsText).replace(/\n/g,'<br>');
+}
+function renderOrders(){
+  updateCounts();renderChips();
+  const q=norm($('ordSearch').value);
+  const list=orders.filter(o=>{
+    if(filter!=='all'&&(filter==='active'?!ACTIVE.includes(o.status):o.status!==filter))return false;
+    if(!q)return true;
+    return norm([o.id,o.name,o.phone,o.address,o.pincode,o.itemsText].join(' ')).includes(q);
+  });
+  if(!list.length){$('ordList').innerHTML=`<div class="empty">${orders.length?'No orders here.':'No orders yet.'}</div>`;return;}
+  $('ordList').innerHTML=list.map(o=>{
+    const isNew=!seen.has(o.id),del=o.mode==='Delivery';
+    const ph=String(o.phone).replace(/\D/g,'');
+    const stCls='st-'+String(o.status).split(' ')[0];
+    const map=del&&o.address?`<a class="act" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address+' '+o.pincode)}">📍 Map</a>`:'';
+    return `<div class="ord ${isNew?'new':''}" data-row="${esc(o.row)}">
+      <div class="ord-top">
+        <div><div class="ord-id">#${esc(o.id)}${isNew?'<span class="new-tag">NEW</span>':''}</div><div class="ord-time">${esc(fmtTime(o.received))}</div></div>
+        <span class="mode ${del?'del':'pick'}">${del?'🚚 Delivery':'🏪 Pickup'}</span>
+      </div>
+      <div class="cust"><b>${esc(o.name)}</b> · ${esc(ph)}
+        ${del?`<div class="addr">${esc(o.address)}${o.pincode?' — '+esc(o.pincode):''}</div>`:''}
+      </div>
+      <div class="acts">
+        <a class="act" href="tel:+91${esc(ph)}">📞 Call</a>
+        <a class="act wa" target="_blank" rel="noopener" href="https://wa.me/91${esc(ph)}">💬 WhatsApp</a>${map}
+      </div>
+      <div class="items">${itemsHTML(o)}</div>
+      ${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
+      <div class="ord-ctl">
+        <select class="st-sel ${esc(stCls)}" aria-label="Status" onchange="setStatus(${Number(o.row)},'${esc(o.id)}',this.value,this)">
+          ${statuses.map(s=>`<option ${s===o.status?'selected':''}>${esc(s)}</option>`).join('')}
+        </select>
+        <label class="paid"><span class="toggle sm"><input type="checkbox" ${o.paid?'checked':''} onchange="setPaid(${Number(o.row)},'${esc(o.id)}',this.checked,this)"><span class="ttrack"></span></span>Paid</label>
+        ${isNew?`<button class="seen-btn" onclick="markSeen('${esc(o.id)}')">✓ Seen</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+async function updateOrder(row,id,change,el){
+  const card=el.closest('.ord');card.classList.add('saving');
+  try{
+    await adminApi('setOrder',Object.assign({row,id},change));
+    const o=orders.find(x=>x.id===id);if(o)Object.assign(o,change);
+    seen.add(id);saveSeen();toast('Saved');
+  }catch(e){toast(errText(e));if(e.code==='ORDER_MOVED')loadOrders();}
+  finally{renderOrders();}
+}
+function setStatus(row,id,status,el){updateOrder(row,id,{status},el);}
+function setPaid(row,id,paid,el){updateOrder(row,id,{paid},el);}
+
+// ─── new-order alert: sound + vibration ───
+let audioCtx=null;
+function unlockAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){}}
+function beep(){
+  if(!audioCtx)return;
+  try{
+    [0,0.25,0.5].forEach(t=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.frequency.value=880;o.connect(g);g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001,audioCtx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(0.4,audioCtx.currentTime+t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+t+0.2);
+      o.start(audioCtx.currentTime+t);o.stop(audioCtx.currentTime+t+0.22);
+    });
+  }catch(e){}
+}
+function alertNew(n){
+  beep();
+  if(navigator.vibrate)navigator.vibrate([300,150,300]);
+  toast(n===1?'🛒 New order!':'🛒 '+n+' new orders!');
+}
+document.addEventListener('pointerdown',unlockAudio,{once:false,passive:true});
+
+// ─── checking for orders: when opened, when brought back, and every 30 s while on screen ───
+function startPolling(){stopPolling();pollTimer=setInterval(()=>{if(document.visibilityState==='visible')loadOrders();},POLL_MS);}
+function stopPolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&token){
+    if(Date.now()-lastOk>10000)loadOrders();
+    if($('shopOpen').checked)requestWake();
+  }
+});
+window.addEventListener('online',()=>{if(token)loadOrders();});
+
+// ─── "Shop open": keep the screen on so new orders are noticed ───
+let wakeLock=null;
+async function requestWake(){
+  try{if('wakeLock' in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}}
+  catch(e){}
+}
+function setShopOpen(on){
+  $('shopOpen').checked=on;store.set(AK.shopOpen,on);
+  if(on){unlockAudio();requestWake();if(!('wakeLock' in navigator))toast('This browser cannot keep the screen on — keep the page open.');}
+  else if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}
+}
+
+// ═══════════════════════════════════════
+// PRODUCTS (availability + extra search names)
+// ═══════════════════════════════════════
+async function loadProducts(){
+  try{
+    let j=await adminApi('products');
+    if(!j||!Array.isArray(j.products))throw new Error('SERVER');
+    if(!synced){
+      // Add any product from catalog.js the Sheet doesn't have yet (also the very first time)
+      const have=new Map(j.products.map(p=>[p.code,p]));
+      const needs=PRODUCTS.some(p=>{const s=have.get(String(p.code));return !s||s.en!==p.en||s.mr!==p.mr||s.cat!==p.cat;});
+      if(needs){
+        banner('Updating the product list in the Sheet…');
+        await adminApi('syncProducts',{products:PRODUCTS.map(p=>({code:p.code,en:p.en,mr:p.mr,cat:p.cat}))});
+        j=await adminApi('products');banner('');
+      }
+      synced=true;
+    }
+    sheetProducts=new Map(j.products.map(p=>[p.code,p]));
+    renderProdChips();renderProducts();
+  }catch(e){if(e.code!=='NOT_SIGNED_IN'){banner(errText(e),true);$('prodList').innerHTML='<div class="empty">Could not load products.</div>';}}
+}
+function prodState(p){return sheetProducts&&sheetProducts.get(String(p.code))||{available:true,names:[]};}
+function renderProdChips(){
+  const off=PRODUCTS.filter(p=>!prodState(p).available).length;
+  const opts=[['all','All ('+PRODUCTS.length+')'],['off','Hidden ('+off+')'],...CATEGORIES.map(c=>[c.key,c.short])];
+  $('prodChips').innerHTML=opts.map(([k,l])=>`<button class="chip ${prodFilter===k?'active':''}" onclick="prodFilter='${esc(k)}';renderProdChips();renderProducts()">${esc(l)}</button>`).join('');
+}
+function prodMatches(p,q){
+  if(!q)return true;
+  const hay=norm([p.code,p.en,p.mr,...(p.aliases||[]),...prodState(p).names].join(' '));
+  return norm(q).split(' ').every(w=>hay.includes(w));
+}
+function renderProducts(){
+  if(!sheetProducts)return;
+  const q=$('prodSearch').value;
+  let html='';
+  CATEGORIES.forEach(c=>{
+    if(prodFilter!=='all'&&prodFilter!=='off'&&prodFilter!==c.key)return;
+    const list=PRODUCTS.filter(p=>p.cat===c.key&&(prodFilter!=='off'||!prodState(p).available)&&prodMatches(p,q));
+    if(!list.length)return;
+    html+=`<div class="cat-div">${esc(c.label)}</div>`;
+    html+=list.map(p=>{
+      const s=prodState(p),code=esc(p.code);
+      return `<div class="prod ${s.available?'':'off'}" id="prod-${code}">
+        <div class="p-row">
+          ${p.img?`<img class="p-img" src="${esc(p.img)}" alt="" loading="lazy" onerror="this.className='p-ph';this.removeAttribute('src')">`:'<div class="p-ph"></div>'}
+          <div class="p-info"><div class="p-en">${code} · ${esc(p.en)}</div><div class="p-mr">${esc(p.mr)}</div></div>
+          <div><label class="toggle"><input type="checkbox" ${s.available?'checked':''} aria-label="Available" onchange="setAvailable('${code}',this.checked,this)"><span class="ttrack"></span></label>
+          <div class="p-state">${s.available?'SHOWN':'HIDDEN'}</div></div>
+        </div>
+        <div class="names-lbl">Extra search names</div>
+        <div class="names">
+          <input class="inp" id="names-${code}" value="${esc(s.names.join(', '))}" placeholder="e.g. methi, menthya" maxlength="400" onkeydown="if(event.key==='Enter')saveNames('${code}')">
+          <button class="btn" onclick="saveNames('${code}')">Save</button>
+        </div>
+        ${p.aliases&&p.aliases.length?`<div class="builtin">Already built in: ${esc(p.aliases.join(', '))}</div>`:''}
+      </div>`;
+    }).join('');
+  });
+  $('prodList').innerHTML=html||'<div class="empty">No products found.</div>';
+}
+async function setAvailable(code,on,el){
+  const card=$('prod-'+code);card.classList.add('saving');
+  try{
+    await adminApi('setProduct',{code,available:on});
+    const s=sheetProducts.get(code);if(s)s.available=on;
+    toast(on?'Shown in shop':'Hidden from shop');
+  }catch(e){el.checked=!on;toast(errText(e));}
+  finally{card.classList.remove('saving');card.classList.toggle('off',!el.checked);card.querySelector('.p-state').textContent=el.checked?'SHOWN':'HIDDEN';renderProdChips();}
+}
+async function saveNames(code){
+  const inp=$('names-'+code),card=$('prod-'+code);
+  const names=inp.value.split(',').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,30);
+  card.classList.add('saving');
+  try{
+    await adminApi('setProduct',{code,names});
+    const s=sheetProducts.get(code);if(s)s.names=names;
+    inp.value=names.join(', ');toast('Search names saved');
+  }catch(e){toast(errText(e));}
+  finally{card.classList.remove('saving');}
+}
+
+// ═══════════════════════════════════════
+// START
+// ═══════════════════════════════════════
+function start(){
+  show('mainView');showTab('orders');
+  if(store.get(AK.shopOpen,false))setShopOpen(true);
+  loadOrders();loadProducts();startPolling();
+}
+if(!EX_CFG.apiUrl){show('loginView');$('loginErr').textContent=errText({code:'NO_API'});$('loginBtn').disabled=true;}
+else if(token)start();
+else show('loginView');
+</script>
+</body>
+</html>
