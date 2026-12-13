@@ -39,3 +39,13 @@ async function api(action,data,opts){
     return j;
   }finally{clearTimeout(timer);}
 }
+
+// ─── Sabji of the Day (shared wording for shop + admin) ───
+// s = {code, price, per, note}
+function sabjiPriceText(s){
+  if(!s||!(Number(s.price)>0))return '';
+  const p=Number(s.price),txt='₹'+(Number.isInteger(p)?p:p.toFixed(2));
+  return s.per?txt+' / '+s.per:txt;
+}
+// Sensible "per" for a product's selling unit: pav → 250g, kg → kg, otherwise the unit itself
+function defaultPer(p){return !p?'':p.unit==='pav'?'250g':p.unit;}

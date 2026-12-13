@@ -79,6 +79,8 @@ function doPost(e) {
       case 'products':     return json_(listProducts_());
       case 'setProduct':   return json_(setProduct_(body));
       case 'syncProducts': return json_(syncProducts_(body.products));
+      case 'getSabji':     return json_({ ok: true, sabji: getSabji_() });
+      case 'setSabji':     return json_(setSabji_(body.sabji));
     }
     return json_({ ok: false, error: 'UNKNOWN_ACTION' });
   } catch (err) {
@@ -96,7 +98,9 @@ function catalogue_() {
   listProducts_().products.forEach(function (p) {
     products[p.code] = { available: p.available, names: p.names };
   });
-  const res = { ok: true, products: products, at: Date.now() };
+  const s = getSabji_();
+  const sabji = s && s.visible ? { code: s.code, price: s.price, per: s.per, note: s.note } : null;
+  const res = { ok: true, products: products, sabji: sabji, at: Date.now() };
   cache.put('catalogue', JSON.stringify(res), 60);
   return res;
 }
@@ -115,8 +119,10 @@ function addOrder_(o) {
 
   const mode = o.delivery === 'delivery' ? 'delivery' : 'pickup';
   const address = mode === 'delivery' ? String(c.address || '').trim().slice(0, 300) : '';
-  const pincode = mode === 'delivery' ? String(c.pincode || '').replace(/\D/g, '') : '';
-  if (mode === 'delivery' && (address.length < 10 || !/^[1-9]\d{5}$/.test(pincode))) fail_('BAD_ADDRESS');
+  // Pincode is no longer asked for; kept only if an older page still sends a valid one
+  let pincode = mode === 'delivery' ? String(c.pincode || '').replace(/\D/g, '') : '';
+  if (!/^[1-9]\d{5}$/.test(pincode)) pincode = '';
+  if (mode === 'delivery' && address.length < 10) fail_('BAD_ADDRESS');
 
   const raw = Array.isArray(o.items) ? o.items.slice(0, 150) : [];
   if (!raw.length) fail_('NO_ITEMS');
@@ -127,11 +133,13 @@ function addOrder_(o) {
       mr: String(i.mr || '').slice(0, 80),
       size: String(i.size || '').slice(0, 30),
       qty: Math.max(1, Math.min(99, parseInt(i.qty, 10) || 1)),
+      deal: String(i.deal || '').slice(0, 40),     // e.g. "₹30 / kg" when ordered as Sabji of the Day
     };
   });
   const note = String(o.note || '').trim().slice(0, 300);
   const itemsText = items.map(function (i, n) {
-    return (n + 1) + '. [' + i.code + '] ' + i.en + (i.mr ? ' (' + i.mr + ')' : '') + ' — ' + i.size + ' × ' + i.qty;
+    return (n + 1) + '. [' + i.code + '] ' + i.en + (i.mr ? ' (' + i.mr + ')' : '') + ' — ' + i.size + ' × ' + i.qty +
+      (i.deal ? '  ⭐ Sabji of the Day ' + i.deal : '');
   }).join('\n');
 
   rateLimit_();
@@ -336,6 +344,32 @@ function syncProducts_(list) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ───────────────────────── admin: sabji of the day ─────────────────────────
+/** Stored in Script Properties as JSON: {code, price, per, note, visible, updated}. */
+function getSabji_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('SABJI') || 'null'); }
+  catch (e) { return null; }
+}
+function setSabji_(s) {
+  if (!s || typeof s !== 'object') fail_('BAD_REQUEST');
+  const code = String(s.code || '');
+  if (!/^\d{1,6}$/.test(code)) fail_('BAD_PRODUCT');
+  if (!listProducts_().products.some(function (p) { return p.code === code; })) fail_('PRODUCT_NOT_FOUND');
+  const price = Math.round(Number(s.price) * 100) / 100;
+  if (!(price > 0 && price <= 100000)) fail_('BAD_PRICE');
+  const clean = {
+    code: code,
+    price: price,
+    per: String(s.per || '').replace(/\s+/g, ' ').trim().slice(0, 20),
+    note: String(s.note || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+    visible: s.visible === true,
+    updated: new Date().toISOString(),
+  };
+  PropertiesService.getScriptProperties().setProperty('SABJI', JSON.stringify(clean));
+  CacheService.getScriptCache().remove('catalogue');
+  return { ok: true, sabji: clean };
 }
 
 // ───────────────────────── helpers ─────────────────────────

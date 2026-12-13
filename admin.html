@@ -4,16 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#1a3d1c">
+<meta name="theme-color" content="#ffffff">
 <title>Exotica Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1a;min-height:100vh;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font-family:inherit;font-size:inherit}
-.hdr{background:#1a3d1c;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
-.brand-name{font-size:19px;font-weight:800;color:#fff;letter-spacing:2px;text-transform:uppercase;line-height:1}
-.brand-sub{font-size:9px;color:rgba(255,255,255,.55);letter-spacing:3px;text-transform:uppercase;margin-top:3px}
-.hdr-btn{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:18px;padding:6px 12px;font-size:12px;cursor:pointer}
+.hdr{background:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;border-bottom:3px solid #e06010}
+.hdr-brand{display:flex;align-items:center;gap:8px}
+.hdr-logo{height:32px;width:auto;display:block}
+.hdr-tag{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#fff;background:#e06010;border-radius:6px;padding:3px 7px}
+.hdr-btn{background:#f1efe8;border:1px solid #e0dbd0;color:#16481c;border-radius:18px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
 .view{display:none}.view.active{display:block}
 .wrap{max-width:720px;margin:0 auto;padding:14px}
 
@@ -22,44 +23,45 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .login h2{font-size:20px;margin-bottom:6px}
 .login p{font-size:13px;color:#888;margin-bottom:16px}
 .inp{width:100%;border:1.5px solid #e0dbd0;border-radius:10px;padding:12px;font-size:15px;outline:none;background:#fff}
-.inp:focus{border-color:#1a3d1c}
-.btn{background:#1a3d1c;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.inp:focus{border-color:#16481c}
+.btn{background:#16481c;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:14px}
 .btn:disabled{opacity:.55}
 .btn.full{width:100%;margin-top:12px}
-.btn.light{background:#eef3ea;color:#1a3d1c}
+.btn.light{background:#eef3ea;color:#16481c}
 .err{color:#c0392b;font-size:13px;margin-top:10px;min-height:16px}
 
 /* bars */
 .tabs{display:flex;gap:6px;background:#fff;border-radius:12px;padding:4px;border:.5px solid #e4dfd5;margin-bottom:12px}
 .tab{flex:1;border:none;background:transparent;padding:10px;border-radius:9px;font-weight:700;color:#777;cursor:pointer;font-size:14px}
-.tab.active{background:#1a3d1c;color:#fff}
-.tab .cnt{background:#cf4e24;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:5px}
+.tab.active{background:#16481c;color:#fff}
+.tab .cnt{background:#e06010;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:5px}
 .statusbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#888;margin-bottom:10px;flex-wrap:wrap}
-.shop-open{display:flex;align-items:center;gap:8px;font-weight:700;color:#1a3d1c;cursor:pointer;user-select:none}
+.shop-open{display:flex;align-items:center;gap:8px;font-weight:700;color:#16481c;cursor:pointer;user-select:none}
 .banner{background:#fff4e0;border:1px solid #f0d9a8;color:#7a5200;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px;display:none}
 .banner.bad{background:#fdecea;border-color:#f3c2bc;color:#9b2c1f}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{border:1.5px solid #e0dbd0;background:#fff;border-radius:18px;padding:6px 12px;font-size:12px;font-weight:700;color:#666;white-space:nowrap;cursor:pointer}
-.chip.active{border-color:#1a3d1c;background:#1a3d1c;color:#fff}
+.chip.active{border-color:#16481c;background:#16481c;color:#fff}
 .search{margin-bottom:10px}
 
 /* order cards */
 .ord{background:#fff;border-radius:14px;border:.5px solid #e4dfd5;padding:13px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.ord.new{border:2px solid #cf4e24;box-shadow:0 0 0 3px rgba(207,78,36,.12)}
+.ord.new{border:2px solid #e06010;box-shadow:0 0 0 3px rgba(207,78,36,.12)}
 .ord-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .ord-id{font-weight:800;font-size:14px}
 .ord-time{font-size:11px;color:#999;margin-top:2px}
-.new-tag{background:#cf4e24;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.new-tag{background:#e06010;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
 .mode{font-size:11px;font-weight:800;border-radius:8px;padding:3px 8px;white-space:nowrap}
-.mode.del{background:#e5f0ff;color:#1b4f9c}.mode.pick{background:#eef3ea;color:#1a3d1c}
+.mode.del{background:#e5f0ff;color:#1b4f9c}.mode.pick{background:#eef3ea;color:#16481c}
 .cust{margin-top:9px;font-size:14px}
 .cust b{font-size:15px}
 .addr{font-size:13px;color:#555;margin-top:3px;white-space:pre-wrap}
 .acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
-.act{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12px;font-weight:700;border-radius:8px;padding:7px 10px;border:1px solid #e0dbd0;color:#1a3d1c;background:#fff}
+.act{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12px;font-weight:700;border-radius:8px;padding:7px 10px;border:1px solid #e0dbd0;color:#16481c;background:#fff}
 .act.wa{color:#128c4b;border-color:#bfe5cf}
 .items{margin-top:10px;background:#fbf9f2;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.55}
+.deal-tag{background:#e06010;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;white-space:nowrap}
 .items .it-mr{color:#999;font-size:12px}
 .note{margin-top:8px;font-size:13px;background:#fff4e0;border-radius:8px;padding:7px 10px;color:#7a5200;white-space:pre-wrap}
 .ord-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;flex-wrap:wrap}
@@ -67,10 +69,10 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .st-Pending{border-color:#e8a23a;color:#9a5d00}
 .st-Scheduled{border-color:#7a6fd1;color:#4b3fb0}
 .st-Out{border-color:#3b82c4;color:#1b4f9c}
-.st-Delivered{border-color:#5aa864;color:#1a3d1c}
+.st-Delivered{border-color:#5aa864;color:#16481c}
 .st-Cancelled{border-color:#c9c4ba;color:#999}
 .paid{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#555;cursor:pointer}
-.seen-btn{border:none;background:none;color:#cf4e24;font-weight:800;font-size:12px;cursor:pointer;padding:4px}
+.seen-btn{border:none;background:none;color:#e06010;font-weight:800;font-size:12px;cursor:pointer;padding:4px}
 .empty{color:#aaa;text-align:center;padding:40px 10px;font-size:14px}
 .saving{opacity:.55;pointer-events:none}
 
@@ -102,12 +104,29 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .names .btn{padding:8px 12px;font-size:12px}
 .names-lbl{font-size:11px;color:#999;margin-top:7px}
 .builtin{font-size:11px;color:#b5ad9e;margin-top:4px}
+.sj-status{border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;margin-bottom:12px;background:#f1efe8;color:#666}
+.sj-status.on{background:#e8f3e6;color:#16481c}
+.sj-form{background:#fff;border-radius:14px;border:.5px solid #e4dfd5;padding:14px}
+.sj-lbl{display:block;font-size:11px;font-weight:800;color:#8a8275;letter-spacing:.8px;text-transform:uppercase;margin:12px 0 6px}
+.sj-form .sj-lbl:first-child{margin-top:0}
+.sj-sel{margin-top:6px}
+.sj-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sj-show{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;margin-top:14px;cursor:pointer}
+.sj-hint{font-size:12px;color:#999;margin-top:10px;line-height:1.5}
+.sj-card{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#fff7ef,#fff);border:2px solid #e06010;border-radius:14px;padding:10px}
+.sj-card.off{opacity:.45;filter:grayscale(.6)}
+.sj-card img{width:84px;height:84px;object-fit:contain;background:#fbf9f2;border-radius:10px;flex-shrink:0}
+.sj-badge{display:inline-block;background:#e06010;color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;border-radius:6px;padding:2px 7px;text-transform:uppercase}
+.sj-name{font-weight:800;font-size:15px;margin-top:4px}
+.sj-mr{font-size:12px;color:#999}
+.sj-price{font-size:18px;font-weight:800;color:#e06010;margin-top:2px}
+.sj-note{font-size:12px;color:#7a5200}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:100;display:none;max-width:90%}
 </style>
 </head>
 <body>
 <div class="hdr">
-  <div><div class="brand-name">Exotica</div><div class="brand-sub">Admin</div></div>
+  <div class="hdr-brand"><img class="hdr-logo" src="images/logo-wordmark.png" alt="Exotica"><span class="hdr-tag">Admin</span></div>
   <button class="hdr-btn" id="logoutBtn" style="display:none" onclick="logout()">Sign out</button>
 </div>
 
@@ -128,6 +147,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
     <div class="tabs">
       <button class="tab active" id="tabOrders" onclick="showTab('orders')">Orders<span class="cnt" id="newCount" style="display:none"></span></button>
       <button class="tab" id="tabProducts" onclick="showTab('products')">Products</button>
+      <button class="tab" id="tabSabji" onclick="showTab('sabji')">⭐ Sabji</button>
     </div>
     <div class="banner" id="banner"></div>
 
@@ -153,6 +173,29 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
       <div class="chips" id="prodChips"></div>
       <input class="inp search" id="prodSearch" placeholder="Search products…" oninput="renderProducts()">
       <div id="prodList"><div class="empty">Loading products…</div></div>
+    </div>
+
+    <div id="sabjiPane" style="display:none">
+      <div class="sj-status" id="sjStatus">Loading…</div>
+      <div class="sj-form">
+        <label class="sj-lbl" for="sjSearch">Product</label>
+        <input class="inp" id="sjSearch" placeholder="Type to find a product…" oninput="renderSabjiOptions()">
+        <select class="inp sj-sel" id="sjCode" onchange="onSabjiProduct()"></select>
+        <div class="sj-row">
+          <div><label class="sj-lbl" for="sjPrice">Today's price (₹)</label>
+            <input class="inp" id="sjPrice" type="number" inputmode="decimal" min="1" step="0.5" placeholder="e.g. 30" oninput="renderSabjiPreview()"></div>
+          <div><label class="sj-lbl" for="sjPer">Per</label>
+            <input class="inp" id="sjPer" list="sjPerList" maxlength="20" placeholder="kg" oninput="renderSabjiPreview()">
+            <datalist id="sjPerList"><option value="kg"><option value="250g"><option value="500g"><option value="bunch"><option value="piece"><option value="dozen"><option value="packet"></datalist></div>
+        </div>
+        <label class="sj-lbl" for="sjNote">Short note (optional)</label>
+        <input class="inp" id="sjNote" maxlength="80" placeholder="e.g. Fresh from the farm · Today only" oninput="renderSabjiPreview()">
+        <label class="sj-show"><span class="toggle"><input type="checkbox" id="sjVisible" onchange="renderSabjiPreview()"><span class="ttrack"></span></span>Show on shop</label>
+        <div class="sj-lbl" style="margin-top:14px">Preview</div>
+        <div id="sjPreview"></div>
+        <button class="btn full" id="sjSave" onclick="saveSabji()">Post</button>
+        <div class="sj-hint">Turn <b>Show on shop</b> off and tap Post to hide the card when there's no Sabji of the Day. Customers see changes within about a minute.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -185,7 +228,9 @@ function errText(e){
   return({NETWORK:'No internet connection — will try again.',NOT_SET_UP:'The Sheet is not set up yet — run "setup" in Apps Script (see SETUP.md).',
     NO_PASSWORD_SET:'No admin password set yet — add ADMIN_PASSWORD in Apps Script → Project Settings → Script properties.',
     WRONG_PASSWORD:'Wrong password.',TOO_MANY_TRIES:'Too many wrong tries. Wait 10 minutes.',ORDER_MOVED:'That row was changed in the Sheet. Refreshing…',
-    NO_API:'Not connected: put the Apps Script web-app URL in config.js (see SETUP.md).'})[c]||('Something went wrong ('+c+').');
+    NO_API:'Not connected: put the Apps Script web-app URL in config.js (see SETUP.md).',
+    BAD_PRICE:'Enter a valid price.',PRODUCT_NOT_FOUND:'That product is not in the Sheet yet — open the Products tab once, then try again.',
+    UNKNOWN_ACTION:'The Google script is out of date — redeploy it (SETUP.md → "If you change Code.gs later").'})[c]||('Something went wrong ('+c+').');
 }
 async function adminApi(action,data){
   try{return await api(action,Object.assign({token},data||{}));}
@@ -212,9 +257,11 @@ function logout(){token=null;store.del(AK.token);stopPolling();setShopOpen(false
 // ─── tabs ───
 function showTab(t){
   tab=t;
-  $('tabOrders').classList.toggle('active',t==='orders');$('tabProducts').classList.toggle('active',t==='products');
-  $('ordersPane').style.display=t==='orders'?'':'none';$('productsPane').style.display=t==='products'?'':'none';
+  [['orders','tabOrders','ordersPane'],['products','tabProducts','productsPane'],['sabji','tabSabji','sabjiPane']].forEach(([k,b,p])=>{
+    $(b).classList.toggle('active',t===k);$(p).style.display=t===k?'':'none';
+  });
   if(t==='products'&&!sheetProducts)loadProducts();
+  if(t==='sabji')loadSabji();
   window.scrollTo(0,0);
 }
 
@@ -278,7 +325,7 @@ function fmtTime(iso){
 }
 function itemsHTML(o){
   if(Array.isArray(o.items)&&o.items.length){
-    return o.items.map((i,n)=>`${n+1}. <b>${esc(i.en)}</b> <span class="it-mr">${esc(i.mr)}</span> — ${esc(i.size)} × ${esc(i.qty)}`).join('<br>');
+    return o.items.map((i,n)=>`${n+1}. <b>${esc(i.en)}</b> <span class="it-mr">${esc(i.mr)}</span> — ${esc(i.size)} × ${esc(i.qty)}${i.deal?` <span class="deal-tag">⭐ Sabji of the Day ${esc(i.deal)}</span>`:''}`).join('<br>');
   }
   return esc(o.itemsText).replace(/\n/g,'<br>');
 }
@@ -459,6 +506,78 @@ async function saveNames(code){
     inp.value=names.join(', ');toast('Search names saved');
   }catch(e){toast(errText(e));}
   finally{card.classList.remove('saving');}
+}
+
+// ═══════════════════════════════════════
+// SABJI OF THE DAY
+// ═══════════════════════════════════════
+let sabjiLoaded=false;
+async function loadSabji(){
+  renderSabjiOptions();
+  if(sabjiLoaded)return;
+  try{
+    const j=await adminApi('getSabji');
+    const s=j.sabji;
+    if(s){
+      $('sjCode').value=String(s.code);
+      if($('sjCode').value!==String(s.code)){renderSabjiOptions(String(s.code));}
+      $('sjPrice').value=s.price;$('sjPer').value=s.per||'';$('sjNote').value=s.note||'';$('sjVisible').checked=!!s.visible;
+    }else{$('sjVisible').checked=true;onSabjiProduct();}
+    sabjiLoaded=true;
+    setSabjiStatus(s);renderSabjiPreview();
+  }catch(e){if(e.code!=='NOT_SIGNED_IN')$('sjStatus').textContent=errText(e);}
+}
+function setSabjiStatus(s){
+  const el=$('sjStatus'),p=s&&getProduct(s.code);
+  if(s&&s.visible&&p){el.className='sj-status on';el.textContent='Showing on the shop: '+p.en+' — '+sabjiPriceText(s);}
+  else{el.className='sj-status';el.textContent=s&&p?'Hidden from the shop (last: '+p.en+')':'Not set yet';}
+}
+function getProduct(code){return PRODUCTS.find(p=>String(p.code)===String(code))||null;}
+// Product list, filtered by the search box; keeps the current choice
+function renderSabjiOptions(keep){
+  const cur=keep||$('sjCode').value,q=norm($('sjSearch').value);
+  const match=p=>!q||norm([p.code,p.en,p.mr,...(p.aliases||[])].join(' ')).split(' ').some(w=>w.startsWith(q))||norm(p.en).includes(q);
+  let html='';
+  CATEGORIES.forEach(c=>{
+    const list=PRODUCTS.filter(p=>p.cat===c.key&&(match(p)||String(p.code)===cur));
+    if(list.length)html+=`<optgroup label="${esc(c.short)}">${list.map(p=>`<option value="${esc(p.code)}">${esc(p.code)} · ${esc(p.en)} (${esc(p.mr)})</option>`).join('')}</optgroup>`;
+  });
+  $('sjCode').innerHTML=html||'<option value="">No match</option>';
+  if(cur)$('sjCode').value=cur;
+  if(!cur||$('sjCode').value!==cur)onSabjiProduct();
+}
+function onSabjiProduct(){
+  const p=getProduct($('sjCode').value);
+  if(p)$('sjPer').value=defaultPer(p);
+  renderSabjiPreview();
+}
+function sabjiForm(){
+  return{code:$('sjCode').value,price:Number($('sjPrice').value),per:$('sjPer').value.trim(),note:$('sjNote').value.trim(),visible:$('sjVisible').checked};
+}
+function renderSabjiPreview(){
+  const s=sabjiForm(),p=getProduct(s.code);
+  if(!p){$('sjPreview').innerHTML='';return;}
+  const hidden=sheetProducts&&sheetProducts.get(String(p.code))&&!sheetProducts.get(String(p.code)).available;
+  $('sjPreview').innerHTML=`<div class="sj-card ${s.visible?'':'off'}">
+      ${p.img?`<img src="${esc(p.img)}" alt="">`:''}
+      <div><span class="sj-badge">⭐ Sabji of the Day</span>
+        <div class="sj-name">${esc(p.en)}</div><div class="sj-mr">${esc(p.mr)}</div>
+        <div class="sj-price">${esc(sabjiPriceText(s))||'Enter a price'}</div>
+        ${s.note?`<div class="sj-note">${esc(s.note)}</div>`:''}</div>
+    </div>
+    ${s.visible?'':'<div class="sj-hint">Hidden — customers won\'t see this card.</div>'}
+    ${hidden?'<div class="sj-hint" style="color:#c0392b">This product is switched off in Products, so the card won\'t show until you switch it on.</div>':''}`;
+}
+async function saveSabji(){
+  const s=sabjiForm();
+  if(!getProduct(s.code)){toast('Choose a product');return;}
+  if(!(s.price>0)){toast('Enter today\'s price');$('sjPrice').focus();return;}
+  $('sjSave').disabled=true;
+  try{
+    const j=await adminApi('setSabji',{sabji:s});
+    setSabjiStatus(j.sabji);toast(s.visible?'Posted — showing on the shop':'Saved — hidden from the shop');
+  }catch(e){toast(errText(e));}
+  finally{$('sjSave').disabled=false;}
 }
 
 // ═══════════════════════════════════════

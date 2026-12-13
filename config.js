@@ -8,4 +8,15 @@ window.EXOTICA_CONFIG={
 
   // Shop phone number (10 digits) — shown to customers; WhatsApp orders go here.
   shopPhone:'9156161815',
+
+  // Shown on the customer's e-receipt (same as the printed bill)
+  shopName:'EXOTICA',
+  shopTagline:'Fruits & Vegetables',
+  shopAddress:'#2 Songbirds Commercial Complex, Bhugaon, Pune 412115',
+
+  // Payment QR on the e-receipt (no amount — the shop tells the customer the bill amount)
+  upiId:'9156161815@okbizaxis',
+  upiName:'EXOTICA FRUITS & VEGGIES',
+  upiQrImage:'images/upi-qr.png',
+  upiPayButton:true,   // "Pay with UPI app" button on phones; set false if it gives trouble
 };

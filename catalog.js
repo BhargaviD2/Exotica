@@ -31,8 +31,6 @@ const PRODUCT_ROWS=[
   [5,'essentials','Ginger','आले','pav'],
   [6,'essentials','Lemon','लिंबू','3 pcs'],
   [7,'essentials','Corn (Bhutta)','मका (कणीस)','piece'],
-  [8,'essentials','Sprouts','मोड आलेली कडधान्ये','box'],
-  [9,'essentials','Flowers','फुले','packet'],
   [10,'essentials','Dry Coconut (Peeled)','सुके खोबरे (सोललेले)','piece'],
   [11,'essentials','Sweet Potato','रताळे','pav'],
   [12,'essentials','Taro Root','अळूचे कंद (अरबी)','pav'],
@@ -90,14 +88,9 @@ const PRODUCT_ROWS=[
   [121,'fruits','Pineapple','अननस','piece'],
   [122,'fruits','Pear','नाशपाती','kg'],
   [123,'fruits','Muskmelon Bobby','खरबूज (बॉबी)','piece'],
-  [124,'fruits','Java Plum / Black Plum (Box)','जांभूळ (बॉक्स)','box'],
-  [125,'fruits','Corn (Whole)','मका (आखा)','piece'],
-  [126,'fruits','Pineapple (Box)','अननस (बॉक्स)','box'],
   [127,'fruits','Banana','केळी','dozen'],
   [128,'fruits','Green Muscat Grapes','हिरवी मस्कट द्राक्षे','pav'],
   [129,'fruits','Red Grapes with Seeds','लाल द्राक्षे','pav'],
-  [130,'fruits','Yallaki Banana Half Doz.','येल्लाकी केळी (अर्धा डझन)','half dozen'],
-  [131,'fruits','Banana Half Doz.','केळी (अर्धा डझन)','half dozen'],
   [132,'fruits','Black Grapes','काळी द्राक्षे','pav'],
   [133,'fruits','Dragon Fruit (White)','ड्रॅगनफ्रूट (पांढरे)','piece'],
   [134,'fruits','Pomegranate Premium','डाळिंब','kg'],
@@ -154,7 +147,6 @@ const PRODUCT_ROWS=[
   [228,'vegetables','Green Peas','हिरवे वाटाणे','pav'],
   [229,'vegetables','Sambar Cucumber','सांबार काकडी','pav'],
   [230,'vegetables','Cluster Beans','गवार','pav'],
-  [231,'vegetables','Cowpeas','चवळी','pav'],
   [232,'vegetables','Tinda (Apple Gourd)','ढेमसे (टिंडा)','pav'],
   [233,'vegetables','Light Green Chili','मिरची','pav'],
   [234,'vegetables','Raw Banana','कच्ची केळी','pav'],
@@ -171,10 +163,9 @@ const PRODUCT_ROWS=[
   [245,'vegetables','White Kidney Beans / White Rajma','राजमा पांढरा','pav'],
   [246,'vegetables','Black-eyed Peas / Black Cowpeas','घेवडा काळा','pav'],
   [247,'vegetables','Pigeon Pea Pods / Tuvar Pods','तुर शेंग','pav'],
-  [248,'vegetables','Cluster Beans','घोळ','pav'],
   [249,'vegetables','Green Chickpeas / Fresh Chickpea Pods','हरभरा भाजी','pav'],
   [250,'vegetables','Red Carrot','लाल गाजर','pav'],
-  [251,'vegetables','Tamarind Pods / Raw Tamarind','हुरडा','pav'],
+  [251,'vegetables','Tamarind Pods / Raw Tamarind','चिंच','pav'],
   [252,'vegetables','Mixed Vegetables','मिक्स व्हेज','packet'],
   // 4. EXOTIC VEGETABLES & HERBS
   [301,'exotic','Broccoli','ब्रोकोली','pav'],
@@ -189,7 +180,6 @@ const PRODUCT_ROWS=[
   [310,'exotic','Pattypan Squash (Simpson)','पॅटिपॅन स्क्वॅश (सिम्पसन)','pav'],
   [311,'exotic','Cherry Tomato','चेरी टोमॅटो','box'],
   [312,'exotic','Basil Leaves','बेसिलची पाने','bunch'],
-  [314,'exotic','Small Baby Corn','बेबी कॉर्न स्मॉल','packet'],
   [315,'exotic','Celery','सेलेरी','bunch'],
   [316,'exotic','Jalapeno Chili','आलापिनो मिरची','pav'],
   [317,'exotic','Rocket Leaves / Arugula Leaves','रुकोला लिव्हज','bunch'],
@@ -199,7 +189,7 @@ const PRODUCT_ROWS=[
   [403,'leafy','Spinach','पालक','bunch'],
   [404,'leafy','Spring Onion','कांदा पात','bunch'],
   [405,'leafy','Dill Leaves','शेपू','bunch'],
-  [406,'leafy','Amaranth Leaves','चवळी','bunch'],
+  [406,'leafy','Amaranth Leaves','हिरवा माठ (चवळी)','bunch'],
   [407,'leafy','Mint','पुदिना','bunch'],
   [408,'leafy','Radish','मुळा','4 pcs'],
   [409,'leafy','Red Amaranth','लाल माठ','bunch'],
@@ -211,24 +201,18 @@ const PRODUCT_ROWS=[
   [415,'leafy','Mustard Greens','सरसो','bunch'],
   [416,'leafy','Kohlrabi','नवलकोल','pav'],
   [417,'leafy','Safflower Leaves','करडई','bunch'],
-  [418,'leafy','Kohlrabi','नवलकोल','pav'],
   [419,'leafy','Garlic Leaves / Garlic Greens','लसूण पात','bunch'],
-  [420,'leafy','Mustard Greens','सरसो','bunch'],
-  [421,'leafy','Sweet Potato','चंदन बटवा','bunch'],
+  [421,'leafy','Chandan Batwa Greens','चंदन बटवा','bunch'],
 ];
 
 // Codes that have a photo in images/products/
-const PHOTO_CODES=new Set([
-  ...Array.from({length:17},(_,i)=>i+1),
-  ...Array.from({length:38},(_,i)=>101+i),   // 101–138
-  ...Array.from({length:32},(_,i)=>201+i),   // 201–232
-  ...Array.from({length:12},(_,i)=>301+i),   // 301–312
-  ...Array.from({length:12},(_,i)=>401+i),   // 401–412
-]);
+// Every product's photo is images/products/<code>.jpg.
+// Add a code here if a new product has no photo yet (it then shows a leaf placeholder).
+const NO_PHOTO=new Set([]);
 
 const PRODUCTS=PRODUCT_ROWS.map(([code,cat,en,mr,unit])=>({
   id:String(code),code,cat,en,mr,unit,
-  img:PHOTO_CODES.has(code)?'images/products/'+code+'.jpg':null,
+  img:NO_PHOTO.has(code)?null:'images/products/'+code+'.jpg',
 }));
 
 // ═══════════════════════════════════════
@@ -239,7 +223,7 @@ const PRODUCTS=PRODUCT_ROWS.map(([code,cat,en,mr,unit])=>({
 const ALIASES={
   1:['batata','aloo','aaloo','alu'],2:['kanda','kaanda','pyaz','pyaaz'],3:['chota kanda','kanda','shallot','sambar onion'],
   4:['lasun','lasoon','lehsun','lahsun'],5:['adrak','ale','aale'],6:['limbu','nimbu','lime'],
-  7:['maka kanis','makka','maka','bhutta','sweet corn'],8:['mod','sprouts box','corn box'],9:['phule','phool','fule'],
+  7:['maka kanis','makka','maka','bhutta','sweet corn'],
   10:['sukhe khobre','khobra','khobre','copra','naral'],11:['ratale','ratala','shakarkand'],12:['arvi','arbi','colocasia'],
   13:['shengdane','shenga','bhuimug','peanuts','moongphali'],14:['chota lasun','lasun'],15:['pandhra kanda','safed kanda','kanda'],
   16:['suran','jimikand'],17:['lal lasun','lasun'],18:['khavlele naral','naral','coconut'],
@@ -254,9 +238,9 @@ const ALIASES={
   108:['velchi keli','elaichi banana','yallaki','keli','kele','kela'],109:['dragonfruit'],111:['peru','amrud'],
   112:['kalingad','tarbuj','tarbooj'],113:['kharbuj','kharbooj','kharbuja','cantaloupe'],114:['kharbuj','kharbooj'],
   115:['khajur','khajoor'],116:['butter fruit'],118:['plum','aloo bukhara'],119:['dalimb','dalimba','anar'],
-  120:['jamun','jambhul'],121:['ananas'],122:['nashpati','pear'],123:['kharbuj','kharbooj'],124:['jamun','jambhul'],
-  125:['maka','makka','bhutta'],126:['ananas'],127:['keli','kele','kela'],128:['draksh','draksha','angoor','grapes'],
-  129:['draksh','draksha','angoor','grapes'],130:['velchi keli','elaichi banana','keli','kele'],131:['keli','kele','kela'],
+  120:['jamun','jambhul'],121:['ananas'],122:['nashpati','pear'],123:['kharbuj','kharbooj'],
+  127:['keli','kele','kela'],128:['draksh','draksha','angoor','grapes'],
+  129:['draksh','draksha','angoor','grapes'],
   132:['kali draksh','draksha','angoor','grapes'],133:['dragonfruit'],134:['dalimb','anar'],135:['safarchand','seb'],
   136:['anjeer','anjir'],137:['chakotra'],138:['blueberries'],139:['aadu','aadoo'],140:['nashpati'],
   141:['amba','aamba','mango'],142:['safarchand','seb'],143:['jardalu','khubani'],144:['draksh','draksha','angoor'],
@@ -272,21 +256,21 @@ const ALIASES={
   221:['chavli','chawli','barbati','long beans'],222:['kakdi','safed kakdi'],223:['bhopla','kaddu','lal bhopla'],
   224:['beet','chukandar'],225:['kairi','totapuri'],226:['pavta','pawta'],227:['mirchi','hari mirch','green chilli','chilli'],
   228:['matar','mutter','vatana','watana','peas'],229:['kakdi','sambar kakdi'],230:['gavar','gawar','guar'],
-  231:['chavli','chawli','barbati','long beans'],232:['dhemse','dhemsa','tinda'],233:['mirchi','hari mirch','green chilli','chilli'],
+  232:['dhemse','dhemsa','tinda'],233:['mirchi','hari mirch','green chilli','chilli'],
   234:['kachi keli','kele','plantain'],235:['ghosavale','ghosale','gilke','gilki','luffa'],236:['kohla','kohala','petha'],
   237:['chayote','chow chow','chau chau'],238:['kartoli','kantola','kakroda'],239:['kachi papai','papai'],
   240:['kairi','kachi kairi'],241:['dingri'],242:['mirchi','pandhri mirchi'],243:['mirchi','bhavnagri'],244:['mirchi'],
-  245:['rajma'],246:['ghevda','lobia','chavli'],247:['tur','tuvar','toor'],248:['ghol'],249:['harbhara','chana'],
-  250:['gajar','lal gajar','laal gaajar'],251:['chinch','imli','hurda'],252:['mix veg','mix bhaji'],
+  245:['rajma'],246:['ghevda','lobia','chavli'],247:['tur','tuvar','toor'],249:['harbhara','chana'],
+  250:['gajar','lal gajar','laal gaajar'],251:['chinch','imli'],252:['mix veg','mix bhaji'],
   301:['brokoli'],302:['dum aloo','baby potato','batate'],303:['baby corn','makka'],304:['zukini','zuchini'],
   305:['lal kobi'],306:['lasun','peeled garlic'],307:['khumb','mushrum'],308:['lettuce','letus','salad'],
   309:['bell pepper','shimla mirch','capsicum','dhobli mirchi'],310:['squash'],311:['tomato'],312:['basil','tulsi'],
-  314:['baby corn','makka'],315:['celery'],316:['jalapeno','mirchi'],317:['rocket','arugula','rucola'],
+  315:['celery'],316:['jalapeno','mirchi'],317:['rocket','arugula','rucola'],
   401:['kothimbir','dhania','dhaniya','cilantro'],402:['methi'],403:['palak'],404:['kanda pat','kanda paat','kandyachi pat','hara pyaz'],
   405:['shepu','shepa','suva','sowa'],406:['chavli','chawli','math','cholai'],407:['pudina','phudina'],408:['mula','mooli','raddish'],
   409:['lal math','lal maath'],410:['aluchi pane','alu vadi','aluvadi','colocasia leaves'],411:['chuka','chukka'],
   412:['ambadi','ambaadi','gongura'],413:['kadipatta','kadhipatta','curry patta'],414:['chakvat','chakwat','bathua'],
   415:['sarso','sarson','mohri'],416:['navalkol','knol khol','ganth gobi'],417:['kardai','kardi','kurdai'],
-  418:['navalkol','knol khol','ganth gobi'],419:['lasun pat','hara lehsun'],420:['sarso','sarson','mohri'],421:['chandan batwa','bathua'],
+  419:['lasun pat','hara lehsun'],421:['chandan batwa','batwa','bathua'],
 };
 PRODUCTS.forEach(p=>{p.aliases=[...(p.aliases||[]),...(ALIASES[p.code]||[])];});

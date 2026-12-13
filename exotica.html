@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
 <title>Exotica — Fruits & Vegetables</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -10,18 +11,18 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .view{display:none}.view.active{display:block}
 
 /* HEADER */
-.hdr{background:#1a3d1c;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
-.brand-name{font-size:21px;font-weight:800;color:#fff;letter-spacing:2px;text-transform:uppercase;line-height:1}
-.brand-sub{font-size:9px;color:rgba(255,255,255,.5);letter-spacing:3px;text-transform:uppercase;margin-top:3px}
+.hdr{background:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;border-bottom:1px solid #ece6da;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.hdr-logo{height:34px;width:auto;display:block;cursor:pointer}
 .hdr-right{display:flex;gap:8px;align-items:center}
-.cart-pill{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:20px;padding:7px 14px;cursor:pointer;font-size:13px;font-family:inherit;display:flex;align-items:center;gap:7px}
-.cart-pill:hover{background:rgba(255,255,255,.2)}
-.cart-badge{background:#cf4e24;color:#fff;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.cart-pill{background:#16481c;border:none;color:#fff;border-radius:20px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;display:flex;align-items:center;gap:7px;box-shadow:0 2px 6px rgba(22,72,28,.2)}
+.cart-pill:hover{background:#1f5e26}
+.cart-badge{background:#e06010;color:#fff;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
 
 /* LANDING HERO + SEARCH */
-.landing-hero{background:linear-gradient(160deg,#1a3d1c 60%,#2d6130);padding:18px 18px 28px}
-.hero-tagline{font-size:13px;color:rgba(255,255,255,.6);letter-spacing:.5px;margin-bottom:14px}
-.search-bar-wrap{display:flex;align-items:center;background:#fff;border-radius:26px;padding:0 16px;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.home-top{background:linear-gradient(180deg,#fff 0%,#fbf6ec 100%);padding:16px 16px 20px;position:relative;text-align:center;border-bottom:3px solid #e06010}
+.home-top .cart-pill{position:absolute;top:12px;right:12px}
+.home-logo{width:min(240px,64%);height:auto;display:block;margin:6px auto 14px}
+.search-bar-wrap{display:flex;align-items:center;background:#fff;border-radius:26px;padding:0 16px;gap:10px;border:1.5px solid #e6dfd0;box-shadow:0 2px 8px rgba(22,72,28,.08)}
 .search-bar-wrap svg{flex-shrink:0;color:#aaa}
 .search-input{border:none;outline:none;font-size:14px;padding:13px 0;width:100%;font-family:inherit;background:transparent;color:#1c1c1a}
 .search-input::placeholder{color:#bbb}
@@ -47,7 +48,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .ci-ph svg{width:20px;height:20px}
 .adm-ph{width:40px;height:40px;border-radius:7px}
 .adm-ph svg{width:18px;height:18px}
-.pc-code{position:absolute;top:6px;left:6px;background:#1a3d1c;color:#fff;font-size:10px;font-weight:800;border-radius:9px;padding:2px 7px;letter-spacing:.3px}
+.pc-code{position:absolute;top:6px;left:6px;background:#16481c;color:#fff;font-size:10px;font-weight:800;border-radius:9px;padding:2px 7px;letter-spacing:.3px}
 .cat-card-body{padding:10px 12px 12px}
 .cat-card-title{font-size:14px;font-weight:700;color:#1c1c1a}
 .cat-card-count{font-size:11px;color:#aaa;margin-top:2px}
@@ -61,12 +62,22 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .pl-header{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;background:#f4f1eb;position:sticky;top:54px;z-index:100;border-bottom:.5px solid #e4dfd5}
 .pl-back{background:#fff;border:.5px solid #ddd;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit;color:#444;flex-shrink:0;white-space:nowrap}
 .pl-back:hover{background:#f0ece4}
-.pl-title{font-size:15px;font-weight:700;color:#1a3d1c;flex:1}
+.pl-title{font-size:15px;font-weight:700;color:#16481c;flex:1}
 .pl-search-mini{display:flex;align-items:center;background:#fff;border:.5px solid #ddd;border-radius:20px;padding:0 10px;gap:6px}
 .pl-search-mini svg{flex-shrink:0;color:#bbb}
 .pl-search-mini input{border:none;outline:none;font-size:12px;padding:7px 0;width:90px;font-family:inherit;background:transparent;color:#1c1c1a}
 
 /* PRODUCT GRID — 2-column tile */
+.sabji-wrap{margin:16px 14px 2px;border-radius:16px;background:linear-gradient(135deg,#e06010,#f08a3a);padding:3px;box-shadow:0 4px 14px rgba(224,96,16,.22)}
+.sabji-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px 8px;color:#fff}
+.sabji-title{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.sabji-price{font-size:18px;font-weight:800;background:#fff;color:#e06010;border-radius:10px;padding:2px 10px;white-space:nowrap}
+.sabji-note{color:#fff;font-size:12px;padding:0 11px 8px;margin-top:-3px}
+.sabji-wrap .product-card{flex-direction:row;border:none;border-radius:13px}
+.sabji-wrap .pc-img-wrap{width:42%;height:auto;min-height:160px;flex-shrink:0}
+.sabji-wrap .pc-en{font-size:16px}
+.sabji-wrap .pc-deal{display:none}
+.pc-deal{display:inline-block;align-self:flex-start;background:#e06010;color:#fff;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px}
 .products-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px 120px}
 
 /* PRODUCT CARD */
@@ -80,24 +91,24 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 
 /* SIZE DROPDOWN */
 .pc-size-select{width:100%;padding:5px 8px;border:.5px solid #d5cfc6;border-radius:7px;font-size:12px;font-family:inherit;background:#faf8f5;color:#1c1c1a;cursor:pointer;appearance:auto;margin-top:1px}
-.pc-size-select:focus{outline:none;border-color:#1a3d1c}
+.pc-size-select:focus{outline:none;border-color:#16481c}
 
 /* QTY + ADD ROW */
 .pc-controls{display:flex;align-items:center;gap:4px;margin-top:3px}
-.qty-btn{width:26px;height:26px;border-radius:6px;border:1px solid #d5cfc6;background:#fff;cursor:pointer;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#1a3d1c;flex-shrink:0}
-.qty-btn:hover{background:#eef4ee;border-color:#1a3d1c}
+.qty-btn{width:26px;height:26px;border-radius:6px;border:1px solid #d5cfc6;background:#fff;cursor:pointer;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#16481c;flex-shrink:0}
+.qty-btn:hover{background:#eef4ee;border-color:#16481c}
 .qty-n{font-size:13px;font-weight:700;min-width:18px;text-align:center}
-.add-btn{flex:1;background:#1a3d1c;color:#fff;border:none;border-radius:6px;padding:5px 6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;text-align:center}
+.add-btn{flex:1;background:#16481c;color:#fff;border:none;border-radius:6px;padding:5px 6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;text-align:center}
 .add-btn:hover{background:#235220}
-.add-btn.in-cart{background:#cf4e24}
+.add-btn.in-cart{background:#e06010}
 
 /* CART STRIP */
-.cart-strip{position:fixed;bottom:0;left:0;right:0;background:#1a3d1c;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;transform:translateY(100%);transition:transform .22s ease;z-index:300;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+.cart-strip{position:fixed;bottom:0;left:0;right:0;background:#16481c;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;transform:translateY(100%);transition:transform .22s ease;z-index:300;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
 .cart-strip.vis{transform:translateY(0)}
 .cs-label{font-size:11px;color:rgba(255,255,255,.6)}
 .cs-total{font-size:17px;font-weight:800;color:#fff}
-.cs-btn{background:#cf4e24;color:#fff;border:none;border-radius:9px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
-.cs-btn:hover{background:#b84420}
+.cs-btn{background:#e06010;color:#fff;border:none;border-radius:9px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.cs-btn:hover{background:#c4520c}
 
 /* CART VIEW */
 .page-wrap{padding:14px 16px 24px;max-width:600px;margin:0 auto}
@@ -112,37 +123,59 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .ci-en{font-size:13px;font-weight:600}
 .ci-meta{font-size:11px;color:#aaa;margin-top:1px}
 .ci-rm{background:none;border:none;color:#c0392b;font-size:15px;cursor:pointer;padding:2px 6px}
-.saved-banner{background:#eef4ee;border:.5px solid #b8d9bc;border-radius:8px;padding:8px 12px;font-size:12px;color:#1a3d1c;margin-bottom:13px;display:flex;align-items:center;gap:7px}
+.saved-banner{background:#eef4ee;border:.5px solid #b8d9bc;border-radius:8px;padding:8px 12px;font-size:12px;color:#16481c;margin-bottom:13px;display:flex;align-items:center;gap:7px}
 .ff{margin-bottom:11px}
 .ff label{font-size:10px;color:#aaa;display:block;margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 .ff input,.ff textarea{width:100%;padding:9px 12px;border:.5px solid #d5cfc6;border-radius:8px;font-size:14px;font-family:inherit;background:#faf8f5;color:#1c1c1a}
 .ff textarea{resize:vertical;min-height:68px}
-.ff input:focus,.ff textarea:focus{outline:none;border-color:#1a3d1c;box-shadow:0 0 0 2px rgba(26,61,28,.08)}
+.ff input:focus,.ff textarea:focus{outline:none;border-color:#16481c;box-shadow:0 0 0 2px rgba(26,61,28,.08)}
 .radio-row{border:1px solid #e4dfd5;border-radius:9px;padding:11px 13px;cursor:pointer;display:flex;align-items:flex-start;gap:9px;margin-bottom:7px;transition:border-color .15s}
-.radio-row.sel{border-color:#1a3d1c;background:#f2f9f2}
+.radio-row.sel{border-color:#16481c;background:#f2f9f2}
 .radio-row.dis{opacity:.35;pointer-events:none}
-.radio-row input[type=radio]{accent-color:#1a3d1c;margin-top:2px;flex-shrink:0}
+.radio-row input[type=radio]{accent-color:#16481c;margin-top:2px;flex-shrink:0}
 .rl{font-size:13px;font-weight:700}.rs{font-size:11px;color:#aaa;margin-top:2px}
 .unlock-note{font-size:11px;color:#a06000;background:#fff8e6;border-radius:7px;padding:6px 11px;margin-top:4px}
 .sum-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0}
 .sum-row.tot{font-size:15px;font-weight:800;padding-top:10px;border-top:.5px solid #f0ece4;margin-top:5px}
-.place-btn{width:100%;background:#cf4e24;color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:14px}
-.place-btn:hover{background:#b84420}
+.place-btn{width:100%;background:#e06010;color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:14px}
+.place-btn:hover{background:#c4520c}
 
 /* SUCCESS */
 .suc{padding:48px 24px;text-align:center;max-width:400px;margin:0 auto}
-.suc-circle{width:72px;height:72px;background:#eef4ee;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 18px;color:#1a3d1c}
-.suc h2{font-size:21px;font-weight:800;color:#1a3d1c;margin-bottom:8px}
+.suc-circle{width:72px;height:72px;background:#eef4ee;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 18px;color:#16481c}
+.suc h2{font-size:21px;font-weight:800;color:#16481c;margin-bottom:8px}
 .suc p{font-size:14px;color:#666;line-height:1.6}
-.order-chip{font-size:12px;background:#eef4ee;color:#1a3d1c;border-radius:7px;padding:7px 16px;display:inline-block;margin:14px 0;font-weight:700}
-.suc-meta{font-size:13px;color:#444;margin-bottom:5px}
-.new-order-btn{background:#1a3d1c;color:#fff;border:none;border-radius:9px;padding:12px 28px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:12px}
+.wa-step{background:#fff;border:1.5px solid #bfe5cf;border-radius:14px;padding:14px;margin:16px 0 6px;text-align:left}
+.wa-step .ws-t{font-size:14px;font-weight:800;color:#128c4b;margin-bottom:4px}
+.wa-step .ws-s{font-size:12px;color:#777;margin-bottom:10px;line-height:1.5}
+.wa-link{font-size:13px;font-weight:700;color:#128c4b}
+.pb-main{display:block}
+.pb-sub{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:3px}
+.rc-label{font-size:11px;font-weight:800;color:#8a8275;letter-spacing:1.2px;text-transform:uppercase;margin:22px 0 8px}
+.receipt{background:#fff;max-width:340px;margin:0 auto;padding:18px 16px 20px;font-family:'Courier New',ui-monospace,monospace;color:#111;font-size:13px;line-height:1.45;text-align:left;box-shadow:0 2px 12px rgba(0,0,0,.09);border-radius:4px;word-break:break-word}
+.rc-c{text-align:center}
+.rc-shop{font-size:22px;font-weight:700;letter-spacing:4px}
+.rc-sub{font-size:12px}
+.rc-hr{border:0;border-top:1px dashed #555;margin:9px 0}
+.rc-row{display:flex;justify-content:space-between;gap:10px}
+.rc-items{width:100%;border-collapse:collapse;font-size:13px}
+.rc-items th{text-align:left;font-weight:700;padding-bottom:3px}
+.rc-items td{vertical-align:top;padding:2px 0}
+.rc-items .q{text-align:right;white-space:nowrap;padding-left:8px}
+.rc-items .n{width:22px}
+.rc-mr{font-size:11px;color:#555}
+.rc-qr{display:block;width:190px;height:190px;margin:6px auto 4px;image-rendering:pixelated}
+.rc-pay{font-weight:700;font-size:14px}
+.rc-small{font-size:11px;color:#444}
+.upi-btn{display:inline-block;margin-top:9px;background:#16481c;color:#fff;text-decoration:none;border-radius:8px;padding:9px 16px;font:700 13px 'Segoe UI',system-ui,sans-serif}
+.rc-tip{font-size:11px;color:#aaa;margin-top:8px}
+.new-order-btn{background:#16481c;color:#fff;border:none;border-radius:9px;padding:12px 28px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:12px}
 
 
 /* CUSTOM SIZE + CARD UNIT */
 .custom-size{display:flex;align-items:center;gap:6px;margin-top:4px}
 .custom-size input{width:100%;min-width:0;padding:5px 8px;border:.5px solid #d5cfc6;border-radius:7px;font-size:13px;font-family:inherit;background:#faf8f5;color:#1c1c1a}
-.custom-size input:focus{outline:none;border-color:#1a3d1c}
+.custom-size input:focus{outline:none;border-color:#16481c}
 .custom-size input.bad{border-color:#c0392b}
 .custom-size .cu-unit{flex-shrink:0;width:auto;padding:5px 6px;border:.5px solid #d5cfc6;border-radius:7px;font-size:12px;font-family:inherit;background:#faf8f5;color:#1c1c1a}
 
@@ -160,26 +193,15 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .info-note{font-size:13px;color:#444;background:#f7f5f0;border-radius:8px;padding:10px 12px;line-height:1.45}
 .est-note{font-size:11px;color:#aaa;margin-top:8px}
 .place-btn:disabled{opacity:.6;cursor:wait}
-.suc-note{font-size:12px;color:#666;background:#f7f5f0;border-radius:8px;padding:8px 12px;margin:8px auto 0;max-width:320px;text-align:left;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
 
 <!-- ══════════ HOME VIEW ══════════ -->
 <div id="homeView" class="view active">
-  <div class="hdr">
-    <div>
-      <div class="brand-name">Exotica</div>
-      <div class="brand-sub">Fruits &amp; Vegetables</div>
-    </div>
-    <div class="hdr-right">
-      <button class="cart-pill" onclick="goToCart()">
-        Cart <span class="cart-badge" id="hdrBadge">0</span>
-      </button>
-    </div>
-  </div>
-  <div class="landing-hero">
-    <div class="hero-tagline">Farm-fresh, delivered to you 🌿</div>
+  <div class="home-top">
+    <button class="cart-pill" onclick="goToCart()">Cart <span class="cart-badge" id="hdrBadge">0</span></button>
+    <img class="home-logo" src="images/logo.png" alt="Exotica — एक्झोटिका — Fruits &amp; Vegetables — Fresh, Nutritious, Delicious">
     <div class="search-bar-wrap">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input class="search-input" id="homeSearch" placeholder="Search vegetables, fruits…" oninput="handleHomeSearch()" />
@@ -192,6 +214,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
   </div>
 
   <div id="catGridWrap">
+    <div id="sabjiCard" class="sabji-wrap" style="display:none"></div>
     <div class="section-label">Shop by category</div>
     <div class="cat-grid" id="catGrid"></div>
   </div>
@@ -204,8 +227,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 
 <!-- ══════════ PRODUCT LIST VIEW ══════════ -->
 <div id="listView" class="view">
-  <div class="hdr">
-    <div><div class="brand-name">Exotica</div><div class="brand-sub">Fruits &amp; Vegetables</div></div>
+  <div class="hdr"><img class="hdr-logo" src="images/logo-wordmark.png" alt="Exotica" onclick="goHome()">
     <div class="hdr-right">
       <button class="cart-pill" onclick="goToCart()">Cart <span class="cart-badge" id="hdrBadge2">0</span></button>
     </div>
@@ -226,7 +248,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 </div>
 <!-- ══════════ CART / CHECKOUT VIEW ══════════ -->
 <div id="cartView" class="view">
-  <div class="hdr"><div><div class="brand-name">Exotica</div><div class="brand-sub">Fruits &amp; Vegetables</div></div></div>
+  <div class="hdr"><img class="hdr-logo" src="images/logo-wordmark.png" alt="Exotica" onclick="goHome()"></div>
   <div class="page-wrap">
     <button class="back-btn" onclick="goBackFromCart()">← Back</button>
     <div id="cartEmpty" class="empty-cart" style="display:none">
@@ -251,8 +273,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
         <div class="ff"><label for="custName">Full name</label><input id="custName" maxlength="60" autocomplete="name" placeholder="e.g. Ananya Patil" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custName"></div></div>
         <div class="ff"><label for="custPhone">Mobile number</label><input type="tel" id="custPhone" maxlength="15" inputmode="tel" autocomplete="tel" placeholder="e.g. 98765 43210" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custPhone"></div></div>
         <div id="addrFields" style="display:none">
-          <div class="ff"><label for="custAddr">Delivery address</label><textarea id="custAddr" maxlength="300" autocomplete="street-address" placeholder="Flat no., building, society, street, area" oninput="setErr(this.id,'')"></textarea><div class="field-err" id="err-custAddr"></div></div>
-          <div class="ff"><label for="custPin">Pincode</label><input id="custPin" maxlength="6" inputmode="numeric" autocomplete="postal-code" placeholder="e.g. 412115" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custPin"></div></div>
+          <div class="ff"><label for="custAddr">Delivery address</label><textarea id="custAddr" maxlength="300" autocomplete="street-address" placeholder="Flat no., building, society, street, area, landmark" oninput="setErr(this.id,'')"></textarea><div class="field-err" id="err-custAddr"></div></div>
         </div>
       </div>
       <div class="sec"><h3>Payment</h3><div class="info-note" id="payInfo"></div></div>
@@ -267,23 +288,27 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
       <div class="sec">
         <h3>Order summary</h3><div id="summaryRows"></div>
       </div>
-      <button class="place-btn" id="placeBtn" onclick="placeOrder()">Place order</button>
+      <button class="place-btn" id="placeBtn" onclick="placeOrder()"><span class="pb-main" id="placeBtnText">Place order</span><span class="pb-sub">You'll be taken to WhatsApp to send your order</span></button>
     </div>
   </div>
 </div>
 
 <!-- ══════════ SUCCESS VIEW ══════════ -->
 <div id="successView" class="view">
-  <div class="hdr"><div><div class="brand-name">Exotica</div><div class="brand-sub">Fruits &amp; Vegetables</div></div></div>
+  <div class="hdr"><img class="hdr-logo" src="images/logo-wordmark.png" alt="Exotica" onclick="goHome()"></div>
   <div class="suc">
     <div class="suc-circle">✓</div>
-    <h2>Order placed!</h2>
-    <p>Thank you! We've received your order<br>and will call you to confirm.</p>
-    <div class="order-chip" id="sucId">Order #—</div>
-    <div class="suc-meta" id="sucMode"></div>
-    <div class="suc-meta" id="sucPay"></div>
-    <div class="suc-note" id="sucNote" style="display:none"></div>
-    <p style="font-size:12px;color:#bbb;margin-top:14px">Questions? Call us: <a id="sucCall" href="tel:+919156161815" style="color:#1a3d1c;font-weight:700">91561 61815</a></p>
+    <h2 id="sucTitle">Order placed!</h2>
+    <p id="sucText">Thank you! One last step:</p>
+    <div class="wa-step" id="waStep">
+      <div class="ws-t" id="waTitle">Opening WhatsApp…</div>
+      <div class="ws-s">Your order is written in the chat — just press <b>Send</b>. We'll confirm on WhatsApp or call you.</div>
+      <a class="wa-link" id="waSend" href="#" target="_blank" rel="noopener">WhatsApp didn't open? Tap here</a>
+    </div>
+    <div class="rc-label">Your e-receipt</div>
+    <div class="receipt" id="receipt"></div>
+    <p class="rc-tip">Tip: take a screenshot to keep this receipt.</p>
+    <p style="font-size:12px;color:#bbb;margin-top:14px">Questions? Call us: <a id="sucCall" href="tel:+919156161815" style="color:#16481c;font-weight:700">91561 61815</a></p>
     <br><button class="new-order-btn" onclick="newOrder()">Place another order</button>
   </div>
 </div>
@@ -300,6 +325,13 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 // ═══════════════════════════════════════
 const CONFIG={
   shopPhone:EX_CFG.shopPhone||'9156161815',
+  shopName:EX_CFG.shopName||'EXOTICA',
+  shopTagline:EX_CFG.shopTagline||'Fruits & Vegetables',
+  shopAddress:EX_CFG.shopAddress||'',
+  upiId:EX_CFG.upiId||'',
+  upiName:EX_CFG.upiName||'',
+  upiQrImage:EX_CFG.upiQrImage||'',
+  upiPayButton:EX_CFG.upiPayButton!==false,
   deliveryNote:'',        // shown under the delivery options when filled, e.g. 'Free home delivery above ₹300'
   // "Custom…" amounts: units the customer can pick, with limits (values are rounded to step)
   customUnits:{
@@ -317,7 +349,7 @@ const CONFIG={
 // ═══════════════════════════════════════
 // SAVED ON THIS DEVICE (customer details, cart)
 // ═══════════════════════════════════════
-const KEYS={cust:'ex_cust',cart:'ex_cart',catalogue:'ex_catalogue'};
+const KEYS={cust:'ex_cust',cart:'ex_cart',catalogue:'ex_catalogue',last:'ex_last_order'};
 function getSavedCust(){const c=store.get(KEYS.cust,null);return c&&typeof c==='object'?c:null;}
 function saveCust(c){store.set(KEYS.cust,c);}
 function $(id){return document.getElementById(id);}
@@ -332,8 +364,12 @@ function isAvailable(p){return !!p&&p.available!==false;}
 // SETTINGS FROM THE GOOGLE SHEET (Products tab): availability + extra search names.
 // The last copy is kept on the device so the shop opens instantly, then refreshed.
 // ═══════════════════════════════════════
+// Sabji of the Day from the Sheet: {code, price, per, note} or null when hidden
+let sabji=null;
+function isSabji(p){return !!(sabji&&p&&String(sabji.code)===String(p.code)&&isAvailable(p));}
 function applyCatalogue(c){
   if(!c||!c.products||typeof c.products!=='object')return;
+  sabji=c.sabji&&c.sabji.code&&Number(c.sabji.price)>0?c.sabji:null;
   PRODUCTS.forEach(p=>{
     const o=c.products[p.code];
     p.available=!(o&&o.available===false);
@@ -347,13 +383,14 @@ async function syncCatalogue(){
   lastSync=Date.now();
   try{
     const j=await api('catalogue',{});
-    store.set(KEYS.catalogue,{products:j.products,at:Date.now()});
+    store.set(KEYS.catalogue,{products:j.products,sabji:j.sabji||null,at:Date.now()});
     applyCatalogue(j);
     refreshVisibleLists();
   }catch(e){console.warn('Could not refresh products from the Sheet',e);}
 }
 function refreshVisibleLists(){
   renderCategories();
+  renderSabji();
   const v=(document.querySelector('.view.active')||{}).id;
   if(v==='listView'&&!$('productsList').querySelector('.list-loading'))renderProductList(currentCat,$('listSearch').value);
   else if(v==='homeView'&&$('homeSearch').value.trim())handleHomeSearch();
@@ -511,6 +548,7 @@ function productCardHTML(p){
         <div class="pc-en">${esc(p.en)}</div>
         <div class="pc-mr">${esc(p.mr)}</div>
       </div>
+      ${isSabji(p)?`<div class="pc-deal">⭐ ${esc(sabjiPriceText(sabji))}</div>`:''}
       ${sizeCtl}
       <div class="pc-controls">
         <button class="qty-btn" onclick="chQty('${pid}',-1)" aria-label="Decrease">−</button>
@@ -594,6 +632,14 @@ function handleHomeSearch(){
   $('searchResults').innerHTML=results.length?results.map(productCardHTML).join(''):noResultsHTML();
   updateStrips();
 }
+function renderSabji(){
+  const el=$('sabjiCard'),p=sabji&&getProduct(String(sabji.code));
+  if(!p||!isSabji(p)){el.style.display='none';el.innerHTML='';return;}
+  el.innerHTML=`<div class="sabji-head"><span class="sabji-title">⭐ Sabji of the Day</span><span class="sabji-price">${esc(sabjiPriceText(sabji))}</span></div>
+    ${sabji.note?`<div class="sabji-note">${esc(sabji.note)}</div>`:''}
+    ${productCardHTML(p)}`;
+  el.style.display='';
+}
 function renderCategories(){
   $('catGrid').innerHTML=CATEGORIES.map(c=>{
     const count=PRODUCTS.filter(p=>p.cat===c.key&&isAvailable(p)).length;
@@ -668,14 +714,14 @@ function showCartNotice(removed){
 function renderCartView(){
   showCartNotice(pruneCart());
   const saved=getSavedCust()||{};
-  [['custName','name'],['custPhone','phone'],['custAddr','address'],['custPin','pincode']].forEach(([id,k])=>{
+  [['custName','name'],['custPhone','phone'],['custAddr','address']].forEach(([id,k])=>{
     const el=$(id);if(!el.value&&saved[k])el.value=saved[k];
   });
   $('savedBanner').style.display=saved.name?'flex':'none';
   $('orderNote').value=orderNote;updateNoteCount();
   const dn=$('deliveryNote');
   if(CONFIG.deliveryNote){dn.textContent=CONFIG.deliveryNote;dn.style.display='block';}else dn.style.display='none';
-  ['custName','custPhone','custAddr','custPin'].forEach(id=>setErr(id,''));
+  ['custName','custPhone','custAddr'].forEach(id=>setErr(id,''));
   selDel(delMode);
   renderCartItems();
 }
@@ -754,20 +800,18 @@ function validateCheckout(){
   const name=$('custName').value.trim().replace(/\s+/g,' ');
   const phone=normPhone($('custPhone').value);
   const address=$('custAddr').value.trim();
-  const pincode=$('custPin').value.replace(/\D/g,'');
   const isDel=delMode==='delivery';
   const bad=[];
   if(!setErr('custName',name.length<2||!/\p{L}/u.test(name)?'Please enter your name.':''))bad.push('custName');
   if(!setErr('custPhone',/^[6-9]\d{9}$/.test(phone)?'':'Please enter a valid 10-digit mobile number.'))bad.push('custPhone');
   if(isDel){
     if(!setErr('custAddr',address.length<10?'Please enter your full address (flat no., building, area).':''))bad.push('custAddr');
-    if(!setErr('custPin',/^[1-9]\d{5}$/.test(pincode)?'':'Please enter a valid 6-digit pincode.'))bad.push('custPin');
-  }else{setErr('custAddr','');setErr('custPin','');}
+  }else{setErr('custAddr','');}
   if(bad.length){
     const el=$(bad[0]);el.scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true});
     return null;
   }
-  return{name,phone,address:isDel?address:'',pincode:isDel?pincode:''};
+  return{name,phone,address:isDel?address:''};
 }
 
 // ─── PLACE ORDER ───
@@ -779,11 +823,11 @@ function buildOrder(c,lines){
   const now=new Date();
   return{
     v:2,id:makeOrderId(now),ts:now.toISOString(),
-    customer:{name:c.name,phone:c.phone,address:c.address,pincode:c.pincode},
+    customer:{name:c.name,phone:c.phone,address:c.address},
     delivery:delMode,
     payment:delMode==='delivery'?'ondelivery':'store',
     note:orderNote.trim(),
-    items:lines.map(l=>({code:l.p.code,en:l.p.en,mr:l.p.mr,size:l.size.label,grams:l.size.grams,unit:l.p.unit,qty:l.qty})),
+    items:lines.map(l=>({code:l.p.code,en:l.p.en,mr:l.p.mr,size:l.size.label,grams:l.size.grams,unit:l.p.unit,qty:l.qty,deal:isSabji(l.p)?sabjiPriceText(sabji):''})),
   };
 }
 // If sending failed (e.g. weak signal) and the customer taps again without changing anything,
@@ -800,9 +844,40 @@ async function submitOrder(order){
   await api('order',{order},{timeoutMs:25000});
   return order;
 }
+// ─── WHATSAPP MESSAGE ───
+// Plain text with WhatsApp formatting (*bold*). Opens a chat with the shop, pre-filled.
+function orderMessage(o,notSaved){
+  const c=o.customer,d=new Date(o.ts);
+  const when=d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const lines=[
+    '🛒 *New order — EXOTICA*',
+    'Order #'+o.id+' · '+when,
+    '',
+    '*Name:* '+c.name,
+    '*Phone:* '+c.phone,
+    o.delivery==='delivery'?'*Home delivery*':'*Pickup from store*',
+  ];
+  if(o.delivery==='delivery')lines.push('*Address:* '+c.address.replace(/\s*\n\s*/g,', '));
+  lines.push('','*Items ('+o.items.length+'):*');
+  o.items.forEach((i,n)=>lines.push((n+1)+'. '+i.en+(i.mr?' ('+i.mr+')':'')+' — '+i.size+(i.qty>1?' × '+i.qty:'')+(i.deal?'  ⭐ Sabji of the Day '+i.deal:'')));
+  if(o.note)lines.push('','*Instructions:* '+o.note);
+  lines.push('',o.payment==='store'?'Payment: at the store':'Payment: on delivery (cash / UPI)');
+  if(notSaved)lines.push('','⚠️ Could not be saved online (connection problem) — please note this order.');
+  return lines.join('\n');
+}
+function waLink(text){return 'https://wa.me/91'+String(CONFIG.shopPhone).replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(text);}
+
+// Go to WhatsApp. Phones: open the app in this tab (most reliable).
+// Computers: new tab so this page stays; if the browser blocks that, use this tab.
+function isPhone(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);}
+function openWhatsApp(url){
+  const phone=isPhone();
+  if(!phone){const w=window.open(url,'_blank');if(w){try{w.opener=null;}catch(e){}return;}}
+  location.href=url;
+}
 function setPlacing(on){
   const b=$('placeBtn');
-  b.disabled=on;b.textContent=on?'Placing order…':'Place order';
+  b.disabled=on;$('placeBtnText').textContent=on?'Placing order…':'Place order';
 }
 async function placeOrder(){
   if(placing)return;
@@ -816,31 +891,94 @@ async function placeOrder(){
     let order=buildOrder(cust,lines);
     if(pendingOrder&&orderFingerprint(pendingOrder)===orderFingerprint(order))order=pendingOrder;
     pendingOrder=order;
-    await submitOrder(order);
-    pendingOrder=null;
-    const prev=getSavedCust()||{};
-    saveCust({name:cust.name,phone:cust.phone,address:cust.address||prev.address||'',pincode:cust.pincode||prev.pincode||''});
-    clearCart();refreshAllCards();updateStrips();
-    showSuccess(order);
-  }catch(err){
-    console.error(err);
-    alert(err&&err.message==='NO_API'
-      ?'Online ordering is not available right now. Please call or WhatsApp us on '+CONFIG.shopPhone+'.'
-      :'Sorry, your order could not be sent. Please check your internet and tap "Place order" again, or call us on '+CONFIG.shopPhone+'.');
+    let saved=true;
+    try{await submitOrder(order);}
+    catch(err){console.error('Order not saved online, sending on WhatsApp only',err);saved=false;}
+    finishOrder(order,{saved});
   }finally{
     placing=false;setPlacing(false);
   }
 }
-function showSuccess(o){
-  $('sucId').textContent='Order #'+o.id;
-  $('sucMode').textContent=o.delivery==='delivery'?'🚚 Home delivery':'🏪 Pickup from store';
-  $('sucPay').textContent=o.payment==='store'?'💵 Pay in store':'🚚 Pay on delivery';
-  const n=$('sucNote');
-  if(o.note){n.textContent='Your instructions: '+o.note;n.style.display='block';}else n.style.display='none';
-  $('custAddr').value='';$('custPin').value='';$('custName').value='';$('custPhone').value='';
+// Order is done: show the confirmation, then go to WhatsApp.
+// If saving online failed, the WhatsApp message says so, so the shop still gets the order.
+function finishOrder(order,opts){
+  pendingOrder=null;
+  const c=order.customer,prev=getSavedCust()||{};
+  saveCust({name:c.name,phone:c.phone,address:c.address||prev.address||''});
+  clearCart();refreshAllCards();updateStrips();
+  const url=waLink(orderMessage(order,!opts.saved));
+  // Keep the receipt, so it is still there when the customer comes back from WhatsApp
+  store.set(KEYS.last,{order,waUrl:url,at:Date.now()});
+  try{history.replaceState(null,'','#receipt');}catch(e){}
+  showSuccess(order,url,false);
+  setTimeout(()=>openWhatsApp(url),700);
+}
+function showSuccess(o,waUrl,returning){
+  $('sucTitle').textContent='Order placed!';
+  $('sucText').textContent=returning?'Thank you!':'Thank you! One last step:';
+  $('waTitle').textContent=returning?'Did you press Send in WhatsApp?':'Opening WhatsApp…';
+  $('waSend').textContent=returning?'Open WhatsApp again':'WhatsApp didn\'t open? Tap here';
+  $('waSend').href=waUrl;
+  $('receipt').innerHTML=receiptHTML(o);
+  $('custAddr').value='';$('custName').value='';$('custPhone').value='';
   showView('successView');
 }
-function newOrder(){goHome();}
+
+// ─── E-RECEIPT (same header/footer as the printed bill; no prices) ───
+function receiptHTML(o){
+  const c=o.customer||{},d=new Date(o.ts),pad=n=>String(n).padStart(2,'0');
+  const date=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+  const time=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const del=o.delivery==='delivery';
+  const rows=(o.items||[]).map((i,n)=>`<tr><td class="n">${n+1}</td><td>${esc(i.en)}${i.mr?`<div class="rc-mr">${esc(i.mr)}</div>`:''}${i.deal?'<div class="rc-mr">⭐ Sabji of the Day</div>':''}</td><td class="q">${esc(i.size)}${i.qty>1?' ×'+esc(i.qty):''}</td></tr>`).join('');
+  const upiLink=CONFIG.upiId?'upi://pay?pa='+encodeURIComponent(CONFIG.upiId)+'&pn='+encodeURIComponent(CONFIG.upiName||CONFIG.shopName)+'&cu=INR&tn='+encodeURIComponent('Order '+o.id):'';
+  const pay=CONFIG.upiQrImage||CONFIG.upiId?`
+    <hr class="rc-hr">
+    <div class="rc-c">
+      <div class="rc-pay">${del?'Scan to pay on delivery':'Scan to pay at the store'}</div>
+      ${CONFIG.upiQrImage?`<img class="rc-qr" src="${esc(CONFIG.upiQrImage)}" alt="UPI payment QR code" onerror="this.style.display='none'">`:''}
+      ${CONFIG.upiId?`<div class="rc-small">UPI ID: ${esc(CONFIG.upiId)}</div>`:''}
+      <div class="rc-small">Amount will be confirmed by the shop</div>
+      ${upiLink&&CONFIG.upiPayButton&&isPhone()?`<a class="upi-btn" href="${esc(upiLink)}">Pay with UPI app</a>`:''}
+    </div>`:'';
+  return `
+    <div class="rc-c">
+      <div class="rc-shop">${esc(CONFIG.shopName)}</div>
+      <div class="rc-sub">${esc(CONFIG.shopTagline)}</div>
+      ${CONFIG.shopAddress?`<div class="rc-sub">${esc(CONFIG.shopAddress)}</div>`:''}
+    </div>
+    <hr class="rc-hr">
+    <div class="rc-row"><span>Bill No: ${esc(o.id)}</span></div>
+    <div class="rc-row"><span>Date: ${esc(date)}</span><span>Time: ${esc(time)}</span></div>
+    <div>${del?'Home delivery':'Pickup from store'}</div>
+    <hr class="rc-hr">
+    <div>Name: ${esc(c.name)}</div>
+    <div>Ph: ${esc(c.phone)}</div>
+    ${del?`<div>Address: ${esc(c.address)}${c.pincode?' - '+esc(c.pincode):''}</div>`:''}
+    <hr class="rc-hr">
+    <table class="rc-items"><thead><tr><th class="n">#</th><th>Item</th><th class="q">Qty</th></tr></thead><tbody>${rows}</tbody></table>
+    <hr class="rc-hr">
+    <div class="rc-row"><span>Total items</span><span>${(o.items||[]).length}</span></div>
+    ${o.note?`<div style="margin-top:4px">Note: ${esc(o.note)}</div>`:''}
+    ${pay}
+    <hr class="rc-hr">
+    <div class="rc-c">
+      <div>Ph : ${esc(CONFIG.shopPhone)}</div>
+      <div>! Thanks for your visit !</div>
+    </div>`;
+}
+// Coming back from WhatsApp (page reloaded): show the receipt again
+function restoreReceipt(){
+  if(location.hash!=='#receipt')return false;
+  const last=store.get(KEYS.last,null);
+  if(!last||!last.order||!last.order.id){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}return false;}
+  showSuccess(last.order,last.waUrl,true);
+  return true;
+}
+function newOrder(){
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  goHome();
+}
 
 // Warm the browser cache once, and guarantee that an opened category is
 // decoded before its cards are inserted, preventing image-by-image reveals.
@@ -880,8 +1018,12 @@ function warmImageCache(){
 if(location.hash==='#admin')location.replace('admin.html');
 window.addEventListener('hashchange',()=>{if(location.hash==='#admin')location.replace('admin.html');});
 loadCart();
+renderSabji();
 renderCategories();
 updateStrips();
+restoreReceipt();
+// Back from WhatsApp with the page kept in memory: switch to the "did you send it?" wording
+window.addEventListener('pageshow',e=>{if(e.persisted&&location.hash==='#receipt')restoreReceipt();});
 syncCatalogue();
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&Date.now()-lastSync>120000)syncCatalogue();
