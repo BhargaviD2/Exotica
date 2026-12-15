@@ -86,7 +86,7 @@ const PRODUCT_ROWS=[
   [119,'fruits','Pomegranate','डाळिंब','kg'],
   [120,'fruits','Java Plum / Black Plum','जांभूळ','pav'],
   [121,'fruits','Pineapple','अननस','piece'],
-  [122,'fruits','Pear','नाशपाती','kg'],
+  [122,'fruits','Beauty Pear','नाशपाती','kg'],
   [123,'fruits','Muskmelon Bobby','खरबूज (बॉबी)','piece'],
   [127,'fruits','Banana','केळी','dozen'],
   [128,'fruits','Green Muscat Grapes','हिरवी मस्कट द्राक्षे','pav'],

@@ -193,6 +193,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .empty-cart{text-align:center;padding:40px 10px;color:#999}
 
 /* CHECKOUT FORM */
+/* Customer details: typed text bold and dark so it is easy to read */
+#custName,#custPhone,#custAddr{font-weight:700;color:#111;font-size:15px}
 .ff input.bad,.ff textarea.bad{border-color:#c0392b;background:#fff8f7}
 .field-err{font-size:11px;color:#c0392b;margin-top:4px}
 .field-err:empty{display:none}
@@ -277,13 +279,12 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
       </div>
       <div class="sec">
         <h3>Your details</h3>
-        <div class="ff"><label for="custName">Full name</label><input id="custName" maxlength="60" autocomplete="name" placeholder="e.g. Ananya Patil" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custName"></div></div>
-        <div class="ff"><label for="custPhone">Mobile number</label><input type="tel" id="custPhone" maxlength="15" inputmode="tel" autocomplete="tel" placeholder="e.g. 98765 43210" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custPhone"></div></div>
+        <div class="ff"><label for="custName">Full name</label><input id="custName" maxlength="60" autocomplete="name" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custName"></div></div>
+        <div class="ff"><label for="custPhone">Mobile number</label><input type="tel" id="custPhone" maxlength="15" inputmode="tel" autocomplete="tel" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custPhone"></div></div>
         <div id="addrFields" style="display:none">
-          <div class="ff"><label for="custAddr">Delivery address</label><textarea id="custAddr" maxlength="300" autocomplete="street-address" placeholder="Flat no., building, society, street, area, landmark" oninput="setErr(this.id,'')"></textarea><div class="field-err" id="err-custAddr"></div></div>
+          <div class="ff"><label for="custAddr">Delivery address</label><textarea id="custAddr" maxlength="300" autocomplete="street-address" oninput="setErr(this.id,'')"></textarea><div class="field-err" id="err-custAddr"></div></div>
         </div>
       </div>
-      <div class="sec"><h3>Payment</h3><div class="info-note" id="payInfo"></div></div>
       <div class="sec">
         <h3>Instructions (optional)</h3>
         <div class="ff" style="margin-bottom:0">
@@ -312,9 +313,9 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
       <div class="ws-s">Your order is written in the chat — just press <b>Send</b>. We'll confirm on WhatsApp or call you.</div>
       <a class="wa-link" id="waSend" href="#" target="_blank" rel="noopener">WhatsApp didn't open? Tap here</a>
     </div>
-    <div class="rc-label">Your e-receipt</div>
+    <div class="rc-label">Your order summary</div>
     <div class="receipt" id="receipt"></div>
-    <p class="rc-tip">Tip: take a screenshot to keep this receipt.</p>
+    <p class="rc-tip">Tip: take a screenshot to keep this order summary.</p>
     <p style="font-size:12px;color:#bbb;margin-top:14px">Questions? Call us: <a id="sucCall" href="tel:+919156161815" style="color:#16481c;font-weight:700">91561 61815</a></p>
     <br><button class="new-order-btn" onclick="newOrder()">Place another order</button>
   </div>
@@ -827,9 +828,6 @@ function selDel(m){
   $('optPick').classList.toggle('sel',!isDel);
   const r=document.querySelector('input[name="del"][value="'+delMode+'"]');if(r)r.checked=true;
   $('addrFields').style.display=isDel?'':'none';
-  $('payInfo').textContent=isDel
-    ?'Pay on delivery — cash or UPI. You will get a payment QR with your e-receipt.'
-    :'Pay at the store when you collect — cash or UPI.';
   saveCart();
 }
 
@@ -917,7 +915,6 @@ function orderMessage(o,notSaved){
   lines.push('','*Items ('+o.items.length+'):*');
   o.items.forEach((i,n)=>lines.push((n+1)+'. '+i.en+(i.mr?' ('+i.mr+')':'')+' — '+i.size+(i.qty>1?' × '+i.qty:'')+(i.deal?'  ⭐ Sabji of the Day '+i.deal:'')));
   if(o.note)lines.push('','*Instructions:* '+o.note);
-  lines.push('',o.payment==='store'?'Payment: at the store':'Payment: on delivery (cash / UPI)');
   if(notSaved)lines.push('','⚠️ Could not be saved online (connection problem) — please note this order.');
   return lines.join('\n');
 }
@@ -987,15 +984,13 @@ function receiptHTML(o){
   const time=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
   const del=o.delivery==='delivery';
   const rows=(o.items||[]).map((i,n)=>`<tr><td class="n">${n+1}</td><td>${esc(i.en)}${i.mr?`<div class="rc-mr">${esc(i.mr)}</div>`:''}${i.deal?'<div class="rc-mr">⭐ Sabji of the Day</div>':''}</td><td class="q">${esc(i.size)}${i.qty>1?' ×'+esc(i.qty):''}</td></tr>`).join('');
+  // "Pay with UPI app" button (phones only) — opens the customer's UPI app with the shop's UPI ID filled in
   const upiLink=CONFIG.upiId?'upi://pay?pa='+encodeURIComponent(CONFIG.upiId)+'&pn='+encodeURIComponent(CONFIG.upiName||CONFIG.shopName)+'&cu=INR&tn='+encodeURIComponent('Order '+o.id):'';
-  const pay=CONFIG.upiQrImage||CONFIG.upiId?`
+  const pay=upiLink&&CONFIG.upiPayButton&&isPhone()?`
     <hr class="rc-hr">
     <div class="rc-c">
-      <div class="rc-pay">${del?'Scan to pay on delivery':'Scan to pay at the store'}</div>
-      ${CONFIG.upiQrImage?`<img class="rc-qr" src="${esc(CONFIG.upiQrImage)}" alt="UPI payment QR code" onerror="this.style.display='none'">`:''}
-      ${CONFIG.upiId?`<div class="rc-small">UPI ID: ${esc(CONFIG.upiId)}</div>`:''}
-      <div class="rc-small">Amount will be confirmed by the shop</div>
-      ${upiLink&&CONFIG.upiPayButton&&isPhone()?`<a class="upi-btn" href="${esc(upiLink)}">Pay with UPI app</a>`:''}
+      <a class="upi-btn" href="${esc(upiLink)}">Pay with UPI app</a>
+      <div class="rc-small" style="margin-top:6px">Amount will be confirmed by the shop</div>
     </div>`:'';
   return `
     <div class="rc-c">
@@ -1004,7 +999,7 @@ function receiptHTML(o){
       ${CONFIG.shopAddress?`<div class="rc-sub">${esc(CONFIG.shopAddress)}</div>`:''}
     </div>
     <hr class="rc-hr">
-    <div class="rc-row"><span>Bill No: ${esc(o.id)}</span></div>
+    <div class="rc-row"><span>Order No: ${esc(o.id)}</span></div>
     <div class="rc-row"><span>Date: ${esc(date)}</span><span>Time: ${esc(time)}</span></div>
     <div>${del?'Home delivery':'Pickup from store'}</div>
     <hr class="rc-hr">
