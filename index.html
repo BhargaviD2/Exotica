@@ -55,7 +55,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .cat-arrow{float:right;color:#bbb;margin-top:2px;font-size:12px}
 
 /* SEARCH RESULTS */
-#searchResultsWrap{padding:4px 14px 110px}
+#searchResultsWrap{padding:4px 14px 190px}
 .sr-header{font-size:11px;color:#aaa;padding:14px 0 8px;font-weight:600;letter-spacing:.5px}
 
 /* PRODUCT LIST VIEW */
@@ -78,7 +78,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .sabji-wrap .pc-en{font-size:16px}
 .sabji-wrap .pc-deal{display:none}
 .pc-deal{display:inline-block;align-self:flex-start;background:#e06010;color:#fff;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px}
-.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px 120px}
+.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px 190px}
+#catGridWrap{padding-bottom:170px}
 
 /* PRODUCT CARD */
 .product-card{background:#fff;border:.5px solid #e4dfd5;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -103,11 +104,17 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .add-btn.in-cart{background:#e06010}
 
 /* CART STRIP */
-.cart-strip{position:fixed;bottom:0;left:0;right:0;background:#16481c;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;transform:translateY(100%);transition:transform .22s ease;z-index:300;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+:root{
+  /* Empty space under the cart button so the "Powered by Netlify" badge (bottom-right)
+     never covers it. If the badge is ever turned off in Netlify, set this to 0px. */
+  --badge-space:64px;
+}
+.cart-strip{position:fixed;bottom:0;left:0;right:0;background:#16481c;padding:10px 14px calc(var(--badge-space) + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:8px;transform:translateY(100%);transition:transform .22s ease;z-index:300;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
 .cart-strip.vis{transform:translateY(0)}
-.cs-label{font-size:11px;color:rgba(255,255,255,.6)}
-.cs-total{font-size:17px;font-weight:800;color:#fff}
-.cs-btn{background:#e06010;color:#fff;border:none;border-radius:9px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.cs-info{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px}
+.cs-label{font-size:12px;color:rgba(255,255,255,.7)}
+.cs-total{font-size:16px;font-weight:800;color:#fff}
+.cs-btn{width:100%;background:#e06010;color:#fff;border:none;border-radius:11px;padding:15px 20px;font-size:17px;font-weight:800;letter-spacing:.2px;cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .cs-btn:hover{background:#c4520c}
 
 /* CART VIEW */
@@ -220,8 +227,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
   </div>
 
   <div class="cart-strip" id="cartStrip">
-    <div><div class="cs-label" id="csCount">Your cart</div><div class="cs-total" id="csTotal">0 items</div></div>
-    <button class="cs-btn" onclick="goToCart()">View Cart →</button>
+    <div class="cs-info"><span class="cs-label" id="csCount">Your cart</span><span class="cs-total" id="csTotal">0 items</span></div>
+    <button class="cs-btn" onclick="goToCart()">Go to Cart →</button>
   </div>
 </div>
 
@@ -242,8 +249,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
   </div>
   <div class="products-grid" id="productsList"></div>
   <div class="cart-strip" id="cartStrip2">
-    <div><div class="cs-label" id="csCount2">Your cart</div><div class="cs-total" id="csTotal2">0 items</div></div>
-    <button class="cs-btn" onclick="goToCart()">View Cart →</button>
+    <div class="cs-info"><span class="cs-label" id="csCount2">Your cart</span><span class="cs-total" id="csTotal2">0 items</span></div>
+    <button class="cs-btn" onclick="goToCart()">Go to Cart →</button>
   </div>
 </div>
 <!-- ══════════ CART / CHECKOUT VIEW ══════════ -->
@@ -653,7 +660,8 @@ function renderCategories(){
     </div>`;
   }).join('');
 }
-function openCategory(cat){
+function openCategory(cat,fromHistory){
+  if(!fromHistory)navPush({v:'list',cat});
   currentCat=cat;
   $('listTitle').textContent=CAT_LABELS[cat];
   $('listSearch').value='';
@@ -689,22 +697,70 @@ function updateStrips(){
 // ═══════════════════════════════════════
 // CART / CHECKOUT
 // ═══════════════════════════════════════
-function goToCart(){
+function goToCart(fromHistory){
   const active=document.querySelector('.view.active');
+  if(active&&active.id==='cartView'&&!fromHistory)return;
   if(active&&active.id!=='cartView'&&active.id!=='successView')prevView=active.id;
+  if(!fromHistory)navPush({v:'cart'});
   renderCartView();showView('cartView');
+}
+function showHome(){
+  handleHomeSearch();   // empty search → categories, otherwise the search results
+  showView('homeView');
 }
 function goHome(){
   $('homeSearch').value='';
-  $('searchResultsWrap').style.display='none';
-  $('catGridWrap').style.display='';
-  showView('homeView');
+  // Go back through the history to the home entry, so swipe-back from home leaves the site
+  // instead of walking through old screens. popstate then shows the home screen.
+  if(navBack(navDepth()))return;
+  navReplace({v:'home',d:0});
+  showHome();
 }
 function goBackFromCart(){
+  if(navDepth()>0&&history.state&&history.state.v==='cart'){history.back();return;}
   if(prevView==='listView')renderProductList(currentCat,$('listSearch').value);
   else if(prevView==='homeView')handleHomeSearch();
   showView(prevView||'homeView');
 }
+
+// ═══════════════════════════════════════
+// BROWSER HISTORY — makes phone swipe-back and the Android back button move between
+// screens (cart → category → home) instead of leaving the site.
+// Every screen except home gets its own history entry: {v:'list'|'cart'|'success', d:depth}
+// ═══════════════════════════════════════
+const canHistory=!!(window.history&&history.pushState);
+if(canHistory&&'scrollRestoration' in history)history.scrollRestoration='manual';
+function navDepth(){const s=canHistory&&history.state;return s&&s.d>0?s.d:0;}
+function navReplace(st,url){if(!canHistory)return;try{history.replaceState(st,'',url==null?location.href:url);}catch(e){}}
+function navPush(st){
+  if(!canHistory)return;
+  try{
+    const cur=history.state||{v:'home',d:0};
+    history.replaceState(Object.assign({},cur,{y:window.scrollY}),'',location.href);   // remember where we were on this screen
+    st.d=(cur.d||0)+1;
+    history.pushState(st,'',location.pathname+location.search);
+  }catch(e){}
+}
+function navBack(n){if(!canHistory||!(n>0))return false;try{history.go(-n);return true;}catch(e){return false;}}
+// Show the screen for a history entry (used for back/forward and after a reload)
+function showState(st){
+  st=st||{v:'home',d:0};
+  if(st.v==='success'){
+    if(restoreReceipt())return;
+    st={v:'home',d:0};navReplace(st,location.pathname+location.search);
+  }
+  if(st.v==='list'&&CAT_LABELS[st.cat]){
+    if(currentCat===st.cat&&$('productsList').children.length&&!$('productsList').querySelector('.list-loading')){
+      renderProductList(st.cat,$('listSearch').value);showView('listView');
+    }else openCategory(st.cat,true);
+  }else if(st.v==='cart'){
+    goToCart(true);
+  }else{
+    showHome();
+  }
+  if(st.y)requestAnimationFrame(()=>window.scrollTo(0,st.y));
+}
+window.addEventListener('popstate',e=>showState(e.state));
 
 function showCartNotice(removed){
   const n=$('cartNotice');
@@ -909,7 +965,7 @@ function finishOrder(order,opts){
   const url=waLink(orderMessage(order,!opts.saved));
   // Keep the receipt, so it is still there when the customer comes back from WhatsApp
   store.set(KEYS.last,{order,waUrl:url,at:Date.now()});
-  try{history.replaceState(null,'','#receipt');}catch(e){}
+  navReplace({v:'success',d:navDepth()},'#receipt');
   showSuccess(order,url,false);
   setTimeout(()=>openWhatsApp(url),700);
 }
@@ -971,13 +1027,15 @@ function receiptHTML(o){
 function restoreReceipt(){
   if(location.hash!=='#receipt')return false;
   const last=store.get(KEYS.last,null);
-  if(!last||!last.order||!last.order.id){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}return false;}
+  if(!last||!last.order||!last.order.id){navReplace({v:'home',d:0},location.pathname+location.search);return false;}
   showSuccess(last.order,last.waUrl,true);
   return true;
 }
 function newOrder(){
-  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-  goHome();
+  $('homeSearch').value='';
+  if(navBack(navDepth()))return;
+  navReplace({v:'home',d:0},location.pathname+location.search);
+  showHome();
 }
 
 // Warm the browser cache once, and guarantee that an opened category is
@@ -1021,7 +1079,10 @@ loadCart();
 renderSabji();
 renderCategories();
 updateStrips();
-restoreReceipt();
+if(!restoreReceipt()){
+  if(canHistory&&history.state&&history.state.v&&history.state.v!=='home')showState(history.state);
+  else navReplace({v:'home',d:0});
+}
 // Back from WhatsApp with the page kept in memory: switch to the "did you send it?" wording
 window.addEventListener('pageshow',e=>{if(e.persisted&&location.hash==='#receipt')restoreReceipt();});
 syncCatalogue();
