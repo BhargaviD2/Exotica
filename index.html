@@ -194,8 +194,13 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 
 /* CHECKOUT FORM */
 /* Customer details: typed text bold and dark so it is easy to read */
-#custName,#custPhone,#custAddr{font-weight:700;color:#111;font-size:15px}
+#custName,#custPhone,#custFlat,#custTower,#custSociety{font-weight:700;color:#111;font-size:15px}
 .ff input.bad,.ff textarea.bad{border-color:#c0392b;background:#fff8f7}
+/* Customer details box highlighted in the logo orange */
+.sec.cust-sec{border:2px solid #e06010;background:#fff8f2;box-shadow:0 2px 10px rgba(224,96,16,.12)}
+.sec.cust-sec h3{color:#e06010;border-bottom-color:#f6d3bb}
+.sec.cust-sec .ff input,.sec.cust-sec .ff textarea{background:#fff;border-color:#efb58e}
+.addr-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .field-err{font-size:11px;color:#c0392b;margin-top:4px}
 .field-err:empty{display:none}
 .char-count{font-size:10px;color:#bbb;text-align:right;margin-top:3px}
@@ -277,12 +282,16 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
           <div><div class="rl">Pickup from store</div><div class="rs">Ready in 30–60 minutes</div></div></label>
         <div class="unlock-note" id="deliveryNote" style="display:none"></div>
       </div>
-      <div class="sec">
+      <div class="sec cust-sec">
         <h3>Your details</h3>
         <div class="ff"><label for="custName">Full name</label><input id="custName" maxlength="60" autocomplete="name" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custName"></div></div>
         <div class="ff"><label for="custPhone">Mobile number</label><input type="tel" id="custPhone" maxlength="15" inputmode="tel" autocomplete="tel" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custPhone"></div></div>
         <div id="addrFields" style="display:none">
-          <div class="ff"><label for="custAddr">Delivery address</label><textarea id="custAddr" maxlength="300" autocomplete="street-address" oninput="setErr(this.id,'')"></textarea><div class="field-err" id="err-custAddr"></div></div>
+          <div class="addr-row">
+            <div class="ff"><label for="custFlat">Flat no.</label><input id="custFlat" maxlength="20" autocomplete="address-line1" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custFlat"></div></div>
+            <div class="ff"><label for="custTower">Tower</label><input id="custTower" maxlength="30" autocomplete="address-line2" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custTower"></div></div>
+          </div>
+          <div class="ff"><label for="custSociety">Society</label><input id="custSociety" maxlength="80" value="Skyi Songbirds" oninput="setErr(this.id,'')"/><div class="field-err" id="err-custSociety"></div></div>
         </div>
       </div>
       <div class="sec">
@@ -489,7 +498,7 @@ function clampQty(n){return Math.min(CONFIG.maxQty,Math.max(1,parseInt(n,10)||1)
 const CART_VERSION=1;
 let cart={},draft={},delMode='pickup',orderNote='',currentCat='vegetables',prevView='homeView',placing=false;
 
-function cardState(pid){return cart[pid]||draft[pid]||(draft[pid]={qty:1,sel:{i:0}});}
+function cardState(pid){return cart[pid]||draft[pid]||(draft[pid]={qty:0,sel:{i:0}});}
 function saveCart(){store.set(KEYS.cart,{v:CART_VERSION,items:cart,delMode,note:orderNote,at:Date.now()});}
 function loadCart(){
   const d=store.get(KEYS.cart,null);
@@ -616,12 +625,19 @@ function onCustomUnit(pid,u){
   refreshCard(pid);afterCardChange(pid);focusCustom(pid);
 }
 function chQty(pid,d){
-  const st=cardState(pid);st.qty=clampQty(st.qty+d);
+  const st=cardState(pid);
+  const n=Math.min(CONFIG.maxQty,Math.max(0,(parseInt(st.qty,10)||0)+d));
+  if(n===0&&cart[pid]){   // taken down to 0 → out of the cart
+    draft[pid]={qty:0,sel:{...cart[pid].sel}};delete cart[pid];
+    saveCart();updateCardBits(pid);updateStrips();return;
+  }
+  st.qty=n;
   updateCardBits(pid);afterCardChange(pid);
 }
 function addCart(pid){
   const p=getProduct(pid);if(!isAvailable(p))return;
   const st=cardState(pid);
+  if(!(st.qty>0))st.qty=1;   // Add with 0 selected adds one
   cart[pid]={qty:st.qty,sel:{...st.sel}};
   delete draft[pid];
   saveCart();updateCardBits(pid);updateStrips();
@@ -771,14 +787,17 @@ function showCartNotice(removed){
 function renderCartView(){
   showCartNotice(pruneCart());
   const saved=getSavedCust()||{};
-  [['custName','name'],['custPhone','phone'],['custAddr','address']].forEach(([id,k])=>{
+  [['custName','name'],['custPhone','phone'],['custFlat','flat'],['custTower','tower']].forEach(([id,k])=>{
     const el=$(id);if(!el.value&&saved[k])el.value=saved[k];
   });
+  const soc=$('custSociety');
+  if(saved.society&&(!soc.value.trim()||soc.value===DEFAULT_SOCIETY))soc.value=saved.society;
+  else if(!soc.value.trim())soc.value=DEFAULT_SOCIETY;
   $('savedBanner').style.display=saved.name?'flex':'none';
   $('orderNote').value=orderNote;updateNoteCount();
   const dn=$('deliveryNote');
   if(CONFIG.deliveryNote){dn.textContent=CONFIG.deliveryNote;dn.style.display='block';}else dn.style.display='none';
-  ['custName','custPhone','custAddr'].forEach(id=>setErr(id,''));
+  ['custName','custPhone',...ADDR_FIELDS].forEach(id=>setErr(id,''));
   selDel(delMode);
   renderCartItems();
 }
@@ -850,17 +869,23 @@ function normPhone(raw){
   else if(d.length===11&&d.startsWith('0'))d=d.slice(1);
   return d;
 }
+const DEFAULT_SOCIETY='Skyi Songbirds';
+const ADDR_FIELDS=['custFlat','custTower','custSociety'];
 function validateCheckout(){
   const name=$('custName').value.trim().replace(/\s+/g,' ');
   const phone=normPhone($('custPhone').value);
-  const address=$('custAddr').value.trim();
+  const clean=id=>$(id).value.trim().replace(/\s+/g,' ');
+  const flat=clean('custFlat'),tower=clean('custTower'),society=clean('custSociety');
+  const address=['Flat '+flat,'Tower '+tower,society].join(', ');
   const isDel=delMode==='delivery';
   const bad=[];
   if(!setErr('custName',name.length<2||!/\p{L}/u.test(name)?'Please enter your name.':''))bad.push('custName');
   if(!setErr('custPhone',/^[6-9]\d{9}$/.test(phone)?'':'Please enter a valid 10-digit mobile number.'))bad.push('custPhone');
   if(isDel){
-    if(!setErr('custAddr',address.length<10?'Please enter your full address (flat no., building, area).':''))bad.push('custAddr');
-  }else{setErr('custAddr','');}
+    if(!setErr('custFlat',flat?'':'Please enter your flat no.'))bad.push('custFlat');
+    if(!setErr('custTower',tower?'':'Please enter your tower.'))bad.push('custTower');
+    if(!setErr('custSociety',society.length>=2?'':'Please enter your society.'))bad.push('custSociety');
+  }else{ADDR_FIELDS.forEach(id=>setErr(id,''));}
   if(bad.length){
     const el=$(bad[0]);el.scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true});
     return null;
@@ -957,7 +982,9 @@ async function placeOrder(){
 function finishOrder(order,opts){
   pendingOrder=null;
   const c=order.customer,prev=getSavedCust()||{};
-  saveCust({name:c.name,phone:c.phone,address:c.address||prev.address||''});
+  saveCust({name:c.name,phone:c.phone,address:c.address||prev.address||'',
+    flat:$('custFlat').value.trim()||prev.flat||'',tower:$('custTower').value.trim()||prev.tower||'',
+    society:(order.delivery==='delivery'&&$('custSociety').value.trim())||prev.society||''});
   clearCart();refreshAllCards();updateStrips();
   const url=waLink(orderMessage(order,!opts.saved));
   // Keep the receipt, so it is still there when the customer comes back from WhatsApp
@@ -973,7 +1000,7 @@ function showSuccess(o,waUrl,returning){
   $('waSend').textContent=returning?'Open WhatsApp again':'WhatsApp didn\'t open? Tap here';
   $('waSend').href=waUrl;
   $('receipt').innerHTML=receiptHTML(o);
-  $('custAddr').value='';$('custName').value='';$('custPhone').value='';
+  $('custFlat').value='';$('custTower').value='';$('custSociety').value=DEFAULT_SOCIETY;$('custName').value='';$('custPhone').value='';
   showView('successView');
 }
 
@@ -984,14 +1011,6 @@ function receiptHTML(o){
   const time=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
   const del=o.delivery==='delivery';
   const rows=(o.items||[]).map((i,n)=>`<tr><td class="n">${n+1}</td><td>${esc(i.en)}${i.mr?`<div class="rc-mr">${esc(i.mr)}</div>`:''}${i.deal?'<div class="rc-mr">⭐ Sabji of the Day</div>':''}</td><td class="q">${esc(i.size)}${i.qty>1?' ×'+esc(i.qty):''}</td></tr>`).join('');
-  // "Pay with UPI app" button (phones only) — opens the customer's UPI app with the shop's UPI ID filled in
-  const upiLink=CONFIG.upiId?'upi://pay?pa='+encodeURIComponent(CONFIG.upiId)+'&pn='+encodeURIComponent(CONFIG.upiName||CONFIG.shopName)+'&cu=INR&tn='+encodeURIComponent('Order '+o.id):'';
-  const pay=upiLink&&CONFIG.upiPayButton&&isPhone()?`
-    <hr class="rc-hr">
-    <div class="rc-c">
-      <a class="upi-btn" href="${esc(upiLink)}">Pay with UPI app</a>
-      <div class="rc-small" style="margin-top:6px">Amount will be confirmed by the shop</div>
-    </div>`:'';
   return `
     <div class="rc-c">
       <div class="rc-shop">${esc(CONFIG.shopName)}</div>
@@ -1011,7 +1030,6 @@ function receiptHTML(o){
     <hr class="rc-hr">
     <div class="rc-row"><span>Total items</span><span>${(o.items||[]).length}</span></div>
     ${o.note?`<div style="margin-top:4px">Note: ${esc(o.note)}</div>`:''}
-    ${pay}
     <hr class="rc-hr">
     <div class="rc-c">
       <div>Ph : ${esc(CONFIG.shopPhone)}</div>
