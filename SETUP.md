@@ -54,6 +54,12 @@ apiUrl:'https://script.google.com/macros/s/XXXXXXXX/exec',
 
 Using **Deploy → New deployment** instead creates a *new* URL, which then has to go into `config.js`.
 
+## Turning on "Add product" (one time, Dec 2026)
+1. Open the Google Sheet → **Extensions → Apps Script**. Select all of `Code.gs`, delete it, and paste in the new `apps-script/Code.gs`. Save.
+2. In the function list at the top choose **setup** → **Run**. Google asks for permission again, now including **Google Drive** (for product photos). Click **Allow**.
+3. **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** The URL stays the same.
+4. Push the website files to Netlify as usual.
+
 ## Using the admin page on your phone
 - Open `admin.html` in Chrome, then use **⋮ → Add to Home screen**. It then opens like an app.
 - The page checks for orders when you open it, when you come back to it, and every 30 seconds while it is on screen.
@@ -63,5 +69,6 @@ Using **Deploy → New deployment** instead creates a *new* URL, which then has 
 ## Good to know
 - The **Orders** and **Products** columns can be widened, sorted or filtered. Do **not** rename, reorder or delete the header row, and do not delete the hidden **Data** column.
 - New columns are fine to add to the **right** of the existing ones.
-- To add a new product, add it to `catalog.js` (and its photo to `images/products/<code>.jpg`), then open the admin page. The Sheet picks it up automatically.
+- **Adding products:** use **Products → ＋ Add product** on the admin page (code, names, category, how it's sold, photo). It shows in the shop within a minute. No redeploy is needed. Photos are kept in the Google Drive folder **Exotica product photos**. Products added this way can be edited or deleted from the same page.
+- Products can also be added in `catalog.js` (with the photo in `images/products/<code>.jpg`). That needs a redeploy of the site.
 - Google's free limits are far above what a shop needs. About 20,000 web requests a day are allowed.

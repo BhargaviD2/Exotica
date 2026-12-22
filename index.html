@@ -22,8 +22,9 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .home-top{background:linear-gradient(180deg,#fff 0%,#fbf6ec 100%);padding:16px 16px 20px;position:relative;text-align:center;border-bottom:3px solid #e06010}
 .home-top .cart-pill{position:absolute;top:12px;right:12px}
 .home-logo{width:min(240px,64%);height:auto;display:block;margin:6px auto 14px}
-.search-bar-wrap{display:flex;align-items:center;background:#fff;border-radius:26px;padding:0 16px;gap:10px;border:1.5px solid #e6dfd0;box-shadow:0 2px 8px rgba(22,72,28,.08)}
-.search-bar-wrap svg{flex-shrink:0;color:#aaa}
+.search-bar-wrap{display:flex;align-items:center;background:#fff;border-radius:26px;padding:0 16px;gap:10px;border:2px solid #e06010;box-shadow:0 2px 12px rgba(224,96,16,.22)}
+.search-bar-wrap svg{flex-shrink:0;color:#e06010}
+.search-bar-wrap:focus-within{box-shadow:0 0 0 4px rgba(224,96,16,.18)}
 .search-input{border:none;outline:none;font-size:14px;padding:13px 0;width:100%;font-family:inherit;background:transparent;color:#1c1c1a}
 .search-input::placeholder{color:#bbb}
 
@@ -59,13 +60,13 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .sr-header{font-size:11px;color:#aaa;padding:14px 0 8px;font-weight:600;letter-spacing:.5px}
 
 /* PRODUCT LIST VIEW */
-.pl-header{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;background:#f4f1eb;position:sticky;top:54px;z-index:100;border-bottom:.5px solid #e4dfd5}
+.pl-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px 12px;background:#f4f1eb;position:sticky;top:54px;z-index:100;border-bottom:.5px solid #e4dfd5}
 .pl-back{background:#fff;border:.5px solid #ddd;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit;color:#444;flex-shrink:0;white-space:nowrap}
 .pl-back:hover{background:#f0ece4}
 .pl-title{font-size:15px;font-weight:700;color:#16481c;flex:1}
-.pl-search-mini{display:flex;align-items:center;background:#fff;border:.5px solid #ddd;border-radius:20px;padding:0 10px;gap:6px}
+.pl-search-mini{display:flex;align-items:center;background:#fff;border:1.5px solid #ddd;border-radius:22px;padding:0 14px;gap:8px;flex:1 0 100%;max-width:520px;margin:0 auto}
 .pl-search-mini svg{flex-shrink:0;color:#bbb}
-.pl-search-mini input{border:none;outline:none;font-size:12px;padding:7px 0;width:90px;font-family:inherit;background:transparent;color:#1c1c1a}
+.pl-search-mini input{border:none;outline:none;font-size:15px;padding:11px 0;width:100%;font-family:inherit;background:transparent;color:#1c1c1a}
 
 /* PRODUCT GRID — 2-column tile */
 .sabji-wrap{margin:16px 14px 2px;border-radius:16px;background:linear-gradient(135deg,#e06010,#f08a3a);padding:3px;box-shadow:0 4px 14px rgba(224,96,16,.22)}
@@ -250,8 +251,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
     <button class="pl-back" onclick="goHome()">← Back</button>
     <div class="pl-title" id="listTitle">Vegetables</div>
     <div class="pl-search-mini">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input id="listSearch" placeholder="Search…" oninput="filterList()" />
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="listSearch" placeholder="Search in this category…" oninput="filterList()" />
     </div>
   </div>
   <div class="products-grid" id="productsList"></div>
@@ -387,6 +388,8 @@ function isSabji(p){return !!(sabji&&p&&String(sabji.code)===String(p.code)&&isA
 function applyCatalogue(c){
   if(!c||!c.products||typeof c.products!=='object')return;
   sabji=c.sabji&&c.sabji.code&&Number(c.sabji.price)>0?c.sabji:null;
+  const defs={};Object.keys(c.products).forEach(k=>{if(c.products[k]&&c.products[k].def)defs[k]=c.products[k].def;});
+  mergeAdminProducts(defs);   // products added from the admin page
   PRODUCTS.forEach(p=>{
     const o=c.products[p.code];
     p.available=!(o&&o.available===false);
@@ -419,7 +422,7 @@ function refreshVisibleLists(){
 function matchesQuery(p,q){
   const nq=norm(q);if(!nq)return true;
   // every typed word must be the start of some word in a name (so 'kanda' does not hit 'chukandar')
-  const names=[String(p.code),p.en,p.mr,...(p.aliases||[]),...(p.extraNames||[])].map(norm).filter(Boolean);
+  const names=[String(p.show),p.en,p.mr,...(p.aliases||[]),...(p.extraNames||[])].map(norm).filter(Boolean);
   const words=names.flatMap(n=>n.split(' '));
   if(nq.split(' ').every(w=>words.some(x=>x.startsWith(w))))return true;
   const tight=nq.replace(/ /g,''); // 'ladyfinger' -> 'Lady Finger'
@@ -434,11 +437,13 @@ function matchesQuery(p,q){
 // Custom… = any amount in g, kg, pcs or bunch (CONFIG.customUnits), whatever the customer is used to.
 // A selection is {i:index} for a preset or {custom:true,n:amount,u:unit}
 // ═══════════════════════════════════════
-const WEIGHT_BASE_G={pav:250,kg:1000};
+const WEIGHT_BASE_G={pav:250,kg:1000,gm:100};
 function isWeighted(p){return !!WEIGHT_BASE_G[p.unit];}
 function getSizes(p){
   if(p.unit==='pav')return[{label:'250g (1 pav)',g:250},{label:'500g (2 pav)',g:500},{label:'1kg (4 pav)',g:1000}];
   if(p.unit==='kg')return[{label:'500g',g:500},{label:'1kg',g:1000},{label:'2kg',g:2000}];
+  if(p.unit==='gm')return[{label:'100g',g:100},{label:'250g',g:250},{label:'500g',g:500},{label:'1kg',g:1000}];
+  if(p.unit==='dozen')return[{label:'½ dozen',g:null,dz:0.5},{label:'1 dozen',g:null,dz:1},{label:'2 dozen',g:null,dz:2}];
   return[{label:'per '+p.unit,g:null}];
 }
 function unitRule(u){return CONFIG.customUnits[u]||null;}
@@ -476,6 +481,7 @@ function resolveSize(p,sel){
   }
   const sizes=getSizes(p);
   const s=sizes[sel&&Number.isInteger(sel.i)&&sizes[sel.i]?sel.i:0];
+  if(s.dz)return{label:s.label,grams:null,dz:s.dz};
   return isWeighted(p)?{label:s.label,grams:s.g}:{label:p.unit,grams:null};
 }
 
@@ -495,7 +501,7 @@ function clampQty(n){return Math.min(CONFIG.maxQty,Math.max(1,parseInt(n,10)||1)
 // cart  : pid -> {qty, sel}   (saved on this device, survives refresh)
 // draft : pid -> {qty, sel}   (choices on a product card before "Add")
 // ═══════════════════════════════════════
-const CART_VERSION=1;
+const CART_VERSION=2;   // 2: product keys renumbered (Dec 2026)
 let cart={},draft={},delMode='pickup',orderNote='',currentCat='vegetables',prevView='homeView',placing=false;
 
 function cardState(pid){return cart[pid]||draft[pid]||(draft[pid]={qty:0,sel:{i:0}});}
@@ -505,7 +511,7 @@ function loadCart(){
   if(!d||d.v!==CART_VERSION||!d.items||typeof d.items!=='object')return;
   Object.keys(d.items).forEach(pid=>{
     const p=getProduct(pid),c=d.items[pid];if(!p||!c)return;
-    cart[pid]={qty:clampQty(c.qty),sel:cleanSel(c.sel)};
+    cart[pid]={qty:clampQty(c.qty),sel:p.unit==='box'?{i:0}:cleanSel(c.sel)};
   });
   if(d.delMode==='delivery'||d.delMode==='pickup')delMode=d.delMode;
   if(typeof d.note==='string')orderNote=d.note.slice(0,CONFIG.noteMaxLen);
@@ -513,6 +519,22 @@ function loadCart(){
 function clearCart(){cart={};draft={};orderNote='';store.del(KEYS.cart);}
 
 // Lines in the cart, resolved against the current catalogue
+function fmtDozen(d){const w=Math.floor(d),h=d-w>=0.5;return (w?w:'')+(h?'½':'')+' dozen';}
+function fmtWeight(g){return g>=1000?(Math.round(g/10)/100)+' kg':Math.round(g)+' g';}
+const UNIT_PLURAL={piece:'pieces',pc:'pcs',pcs:'pcs',packet:'packets',pkt:'pkts',bunch:'bunches',box:'boxes',dozen:'dozen'};
+function plural(word,n){return n===1?word:(UNIT_PLURAL[word]||word+'s');}
+// What the customer is getting in total for one cart line
+function lineTotal(l){
+  if(l.size.grams)return fmtWeight(l.size.grams*l.qty);
+  if(l.size.dz)return fmtDozen(l.size.dz*l.qty);
+  if(l.size.custom){const c=cleanSel(cart[l.pid]&&cart[l.pid].sel);if(c.custom)return fmtCustom(c.n*l.qty,c.u);}
+  const u=String(l.p.unit).trim();
+  let m=u.match(/^(\d+)\s*(pcs|pc|pieces?)$/i);
+  if(m)return fmtCustom(Number(m[1])*l.qty,'pcs');
+  m=u.match(/^(\S+)\s+(pkt|packet)$/i);           // e.g. "200g pkt"
+  if(m)return l.qty+' '+plural(m[2].toLowerCase(),l.qty)+' ('+m[1]+(l.qty>1?' each':'')+')';
+  return l.qty+' '+plural(u,l.qty);
+}
 function cartLines(){
   return Object.keys(cart).map(pid=>{
     const p=getProduct(pid);if(!p)return null;
@@ -553,12 +575,12 @@ function productCardHTML(p){
   }
   const sizeCtl=`<select class="pc-size-select" aria-label="Size" onchange="onSizeChange('${pid}',this.value)">
         ${sizes.map((s,i)=>`<option value="${i}" ${!custom&&st.sel.i===i?'selected':''}>${esc(s.label)}</option>`).join('')}
-        <option value="custom" ${custom?'selected':''}>Custom…</option>
+        ${p.unit==='box'?'':`<option value="custom" ${custom?'selected':''}>Custom…</option>`}
       </select>${customCtl}`;
   return `<div class="product-card" data-pid="${pid}">
     <div class="pc-img-wrap">
       ${imgHTML(p,'pc-img','pc-ph')}
-      <span class="pc-code">${esc(p.code)}</span>
+      <span class="pc-code">${esc(p.show)}</span>
     </div>
     <div class="pc-body">
       <div>
@@ -813,7 +835,7 @@ function renderCartItems(){
       ${imgHTML(l.p,'ci-img','ci-ph')}
       <div class="ci-info">
         <div class="ci-en">${esc(l.p.en)}</div>
-        <div class="ci-meta">${esc(l.p.mr)} · ${esc(l.size.label)}</div>
+        <div class="ci-meta">${esc(l.p.mr)} · <b>${esc(lineTotal(l))}</b></div>
       </div>
       <div class="ci-right">
         <div class="ci-qty">
@@ -827,8 +849,8 @@ function renderCartItems(){
   }).join('');
   const count=lines.reduce((s,l)=>s+l.qty,0);
   $('summaryRows').innerHTML=
-    lines.map(l=>`<div class="sum-row"><span>${esc(l.p.en)} (${esc(l.size.label)})</span><span>×${l.qty}</span></div>`).join('')+
-    `<div class="sum-row tot"><span>Items</span><span>${lines.length} (${count} qty)</span></div>`;
+    lines.map(l=>`<div class="sum-row"><span>${esc(l.p.en)}</span><span>${esc(lineTotal(l))}</span></div>`).join('')+
+    `<div class="sum-row tot"><span>Items</span><span>${lines.length}</span></div>`;
 }
 function cartQty(pid,d){
   const c=cart[pid];if(!c)return;
@@ -906,7 +928,7 @@ function buildOrder(c,lines){
     delivery:delMode,
     payment:delMode==='delivery'?'ondelivery':'store',
     note:orderNote.trim(),
-    items:lines.map(l=>({code:l.p.code,en:l.p.en,mr:l.p.mr,size:l.size.label,grams:l.size.grams,unit:l.p.unit,qty:l.qty,deal:isSabji(l.p)?sabjiPriceText(sabji):''})),
+    items:lines.map(l=>({code:l.p.show,en:l.p.en,mr:l.p.mr,size:l.size.label,total:lineTotal(l),grams:l.size.grams,unit:l.p.unit,qty:l.qty,deal:isSabji(l.p)?sabjiPriceText(sabji):''})),
   };
 }
 // If sending failed (e.g. weak signal) and the customer taps again without changing anything,
@@ -938,7 +960,7 @@ function orderMessage(o,notSaved){
   ];
   if(o.delivery==='delivery')lines.push('*Address:* '+c.address.replace(/\s*\n\s*/g,', '));
   lines.push('','*Items ('+o.items.length+'):*');
-  o.items.forEach((i,n)=>lines.push((n+1)+'. '+i.en+(i.mr?' ('+i.mr+')':'')+' — '+i.size+(i.qty>1?' × '+i.qty:'')+(i.deal?'  ⭐ Sabji of the Day '+i.deal:'')));
+  o.items.forEach((i,n)=>lines.push((n+1)+'. '+i.en+(i.mr?' ('+i.mr+')':'')+' — '+(i.total||(i.size+(i.qty>1?' × '+i.qty:'')))+(i.deal?'  ⭐ Sabji of the Day '+i.deal:'')));
   if(o.note)lines.push('','*Instructions:* '+o.note);
   if(notSaved)lines.push('','⚠️ Could not be saved online (connection problem) — please note this order.');
   return lines.join('\n');
@@ -1010,7 +1032,7 @@ function receiptHTML(o){
   const date=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
   const time=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
   const del=o.delivery==='delivery';
-  const rows=(o.items||[]).map((i,n)=>`<tr><td class="n">${n+1}</td><td>${esc(i.en)}${i.mr?`<div class="rc-mr">${esc(i.mr)}</div>`:''}${i.deal?'<div class="rc-mr">⭐ Sabji of the Day</div>':''}</td><td class="q">${esc(i.size)}${i.qty>1?' ×'+esc(i.qty):''}</td></tr>`).join('');
+  const rows=(o.items||[]).map((i,n)=>`<tr><td class="n">${n+1}</td><td>${esc(i.en)}${i.mr?`<div class="rc-mr">${esc(i.mr)}</div>`:''}${i.deal?'<div class="rc-mr">⭐ Sabji of the Day</div>':''}</td><td class="q">${esc(i.total||(i.size+(i.qty>1?' ×'+i.qty:'')))}</td></tr>`).join('');
   return `
     <div class="rc-c">
       <div class="rc-shop">${esc(CONFIG.shopName)}</div>

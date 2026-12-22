@@ -121,6 +121,20 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .sj-mr{font-size:12px;color:#999}
 .sj-price{font-size:18px;font-weight:800;color:#e06010;margin-top:2px}
 .sj-note{font-size:12px;color:#7a5200}
+.add-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.np{background:#fff;border-radius:14px;border:2px solid #e06010;padding:14px;margin-bottom:12px;display:none}
+.np.open{display:block}
+.np h3{font-size:15px;color:#16481c;margin-bottom:4px}
+.np .sj-row{grid-template-columns:1fr 1fr}
+.np-photo{display:flex;gap:12px;align-items:center;margin-top:6px}
+.np-prev{width:96px;height:96px;border-radius:10px;background:#fbf9f2;border:1px dashed #d8d1c2;object-fit:contain;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#b5ad9e;font-size:11px;text-align:center}
+.np-acts{display:flex;gap:8px;margin-top:14px}
+.np-acts .btn{flex:1}
+.np-warn{font-size:12px;color:#9a5d00;margin-top:6px;min-height:14px}
+.added-tag{font-size:10px;font-weight:800;color:#e06010;border:1px solid #f3c7a6;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.p-edit{display:flex;gap:6px;margin-top:8px}
+.p-edit .btn{padding:7px 12px;font-size:12px}
+.btn.danger{background:#fdecea;color:#9b2c1f}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:100;display:none;max-width:90%}
 </style>
 </head>
@@ -169,6 +183,28 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
     </div>
 
     <div id="productsPane" style="display:none">
+      <div class="add-bar"><b style="font-size:14px;color:#16481c">Products</b><button class="btn" id="npOpenBtn" onclick="openNewProduct()">＋ Add product</button></div>
+      <div class="np" id="npForm">
+        <h3 id="npTitle">Add a new product</h3>
+        <div class="sj-row">
+          <div><label class="sj-lbl" for="npShow">Code</label><input class="inp" id="npShow" inputmode="numeric" maxlength="6" placeholder="e.g. 159" oninput="checkNpCode()"></div>
+          <div><label class="sj-lbl" for="npCat">Category</label><select class="inp" id="npCat"></select></div>
+        </div>
+        <div class="np-warn" id="npWarn"></div>
+        <label class="sj-lbl" for="npEn">Name (English)</label><input class="inp" id="npEn" maxlength="80" placeholder="e.g. Dragon Fruit Yellow">
+        <label class="sj-lbl" for="npMr">Name (Marathi)</label><input class="inp" id="npMr" maxlength="80" placeholder="e.g. पिवळे ड्रॅगनफ्रूट">
+        <label class="sj-lbl" for="npUnit">Sold by</label><select class="inp" id="npUnit"></select>
+        <label class="sj-lbl">Photo</label>
+        <div class="np-photo">
+          <div class="np-prev" id="npPrev">No photo</div>
+          <div style="flex:1;min-width:0">
+            <input type="file" id="npFile" accept="image/*" onchange="onNpPhoto()" style="font-size:13px;max-width:100%">
+            <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:#555;margin-top:8px;cursor:pointer"><input type="checkbox" id="npClean" checked onchange="onNpPhoto()"> Make background cream like other photos</label>
+          </div>
+        </div>
+        <div class="np-acts"><button class="btn light" onclick="closeNewProduct()">Cancel</button><button class="btn" id="npSave" onclick="saveNewProduct()">Add to shop</button></div>
+        <div class="err" id="npErr"></div>
+      </div>
       <p style="font-size:12px;color:#888;margin-bottom:10px">Switch <b>off</b> to hide a product from the shop. <b>Extra names</b> help customers find it in search (separate with commas, e.g. <i>methi, menthya</i>).</p>
       <div class="chips" id="prodChips"></div>
       <input class="inp search" id="prodSearch" placeholder="Search products…" oninput="renderProducts()">
@@ -230,10 +266,12 @@ function errText(e){
     WRONG_PASSWORD:'Wrong password.',TOO_MANY_TRIES:'Too many wrong tries. Wait 10 minutes.',ORDER_MOVED:'That row was changed in the Sheet. Refreshing…',
     NO_API:'Not connected: put the Apps Script web-app URL in config.js (see SETUP.md).',
     BAD_PRICE:'Enter a valid price.',PRODUCT_NOT_FOUND:'That product is not in the Sheet yet — open the Products tab once, then try again.',
-    UNKNOWN_ACTION:'The Google script is out of date — redeploy it (SETUP.md → "If you change Code.gs later").'})[c]||('Something went wrong ('+c+').');
+    BAD_CODE:'Enter a code (numbers only).',BAD_NAME:'Enter the product name.',BAD_PHOTO:'That photo could not be used — try another.',
+    PHOTO_TOO_BIG:'Photo too large — try another.',BAD_UNIT:'Choose how it is sold.',BAD_CATEGORY:'Choose a category.',
+    UNKNOWN_ACTION:'The Google script is out of date — redeploy it (SETUP.md → "If you change Code.gs later").'})[c]||(/permission|authoriz/i.test(e&&e.detail||'')?'The Google script needs Google Drive permission — run "setup" once in Apps Script and click Allow.':'Something went wrong ('+c+').');
 }
-async function adminApi(action,data){
-  try{return await api(action,Object.assign({token},data||{}));}
+async function adminApi(action,data,opts){
+  try{return await api(action,Object.assign({token},data||{}),opts);}
   catch(e){if(e.code==='NOT_SIGNED_IN'){signedOut();}throw e;}
 }
 
@@ -435,15 +473,16 @@ async function loadProducts(){
     if(!synced){
       // Add any product from catalog.js the Sheet doesn't have yet (also the very first time)
       const have=new Map(j.products.map(p=>[p.code,p]));
-      const needs=PRODUCTS.some(p=>{const s=have.get(String(p.code));return !s||s.en!==p.en||s.mr!==p.mr||s.cat!==p.cat;});
+      const needs=PRODUCTS.filter(p=>!p.admin).some(p=>{const s=have.get(String(p.code));return !s||s.en!==p.en||s.mr!==p.mr||s.cat!==p.cat;});
       if(needs){
         banner('Updating the product list in the Sheet…');
-        await adminApi('syncProducts',{products:PRODUCTS.map(p=>({code:p.code,en:p.en,mr:p.mr,cat:p.cat}))});
+        await adminApi('syncProducts',{products:PRODUCTS.filter(p=>!p.admin).map(p=>({code:p.code,en:p.en,mr:p.mr,cat:p.cat}))});
         j=await adminApi('products');banner('');
       }
       synced=true;
     }
     sheetProducts=new Map(j.products.map(p=>[p.code,p]));
+    applyAdminProducts(j.products);
     renderProdChips();renderProducts();
   }catch(e){if(e.code!=='NOT_SIGNED_IN'){banner(errText(e),true);$('prodList').innerHTML='<div class="empty">Could not load products.</div>';}}
 }
@@ -455,7 +494,7 @@ function renderProdChips(){
 }
 function prodMatches(p,q){
   if(!q)return true;
-  const hay=norm([p.code,p.en,p.mr,...(p.aliases||[]),...prodState(p).names].join(' '));
+  const hay=norm([p.show,p.en,p.mr,...(p.aliases||[]),...prodState(p).names].join(' '));
   return norm(q).split(' ').every(w=>hay.includes(w));
 }
 function renderProducts(){
@@ -472,7 +511,7 @@ function renderProducts(){
       return `<div class="prod ${s.available?'':'off'}" id="prod-${code}">
         <div class="p-row">
           ${p.img?`<img class="p-img" src="${esc(p.img)}" alt="" loading="lazy" onerror="this.className='p-ph';this.removeAttribute('src')">`:'<div class="p-ph"></div>'}
-          <div class="p-info"><div class="p-en">${code} · ${esc(p.en)}</div><div class="p-mr">${esc(p.mr)}</div></div>
+          <div class="p-info"><div class="p-en">${esc(p.show)} · ${esc(p.en)}${p.admin?'<span class="added-tag">ADDED HERE</span>':''}</div><div class="p-mr">${esc(p.mr)}${p.admin?' · '+esc(unitText(p.unit)):''}</div></div>
           <div><label class="toggle"><input type="checkbox" ${s.available?'checked':''} aria-label="Available" onchange="setAvailable('${code}',this.checked,this)"><span class="ttrack"></span></label>
           <div class="p-state">${s.available?'SHOWN':'HIDDEN'}</div></div>
         </div>
@@ -482,10 +521,100 @@ function renderProducts(){
           <button class="btn" onclick="saveNames('${code}')">Save</button>
         </div>
         ${p.aliases&&p.aliases.length?`<div class="builtin">Already built in: ${esc(p.aliases.join(', '))}</div>`:''}
+        ${p.admin?`<div class="p-edit"><button class="btn light" onclick="openNewProduct('${code}')">Edit</button><button class="btn danger" onclick="deleteProduct('${code}')">Delete</button></div>`:''}
       </div>`;
     }).join('');
   });
   $('prodList').innerHTML=html||'<div class="empty">No products found.</div>';
+}
+// ── Add / edit / delete products (stored in the Sheet, photo in Google Drive) ──
+let npEditing=null,npPhoto=null;
+function unitText(u){const x=ADMIN_UNITS.find(a=>a[0]===u);return x?x[1].split(' — ')[0]:u;}
+function applyAdminProducts(list){
+  const defs={};
+  list.filter(p=>p.admin).forEach(p=>{defs[p.code]={en:p.en,mr:p.mr,cat:p.cat,unit:p.unit,show:p.show,img:drivePhotoUrl(p.photo)};});
+  mergeAdminProducts(defs);
+}
+function openNewProduct(code){
+  const p=code?getProduct(code):null;npEditing=p?String(p.code):null;npPhoto=null;
+  $('npCat').innerHTML=CATEGORIES.map(c=>`<option value="${esc(c.key)}">${esc(c.short)}</option>`).join('');
+  $('npUnit').innerHTML=ADMIN_UNITS.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('');
+  $('npTitle').textContent=p?'Edit '+p.en:'Add a new product';
+  $('npSave').textContent=p?'Save changes':'Add to shop';
+  $('npShow').value=p?p.show:'';$('npEn').value=p?p.en:'';$('npMr').value=p?p.mr:'';
+  $('npCat').value=p?p.cat:(prodFilter!=='all'&&prodFilter!=='off'?prodFilter:'vegetables');$('npUnit').value=p?p.unit:'pav';
+  $('npFile').value='';$('npErr').textContent='';
+  $('npPrev').innerHTML=p&&p.img?`<img src="${esc(p.img)}" style="width:96px;height:96px;object-fit:contain;border-radius:10px">`:'No photo';
+  $('npForm').classList.add('open');$('npOpenBtn').style.display='none';checkNpCode();
+  $('npForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeNewProduct(){$('npForm').classList.remove('open');$('npOpenBtn').style.display='';npEditing=null;npPhoto=null;}
+function codeUsers(show){return PRODUCTS.filter(p=>String(p.show)===String(show)&&String(p.code)!==npEditing);}
+function checkNpCode(){
+  const v=$('npShow').value.replace(/\D/g,'');if($('npShow').value!==v)$('npShow').value=v;
+  const u=v?codeUsers(v):[];
+  $('npWarn').textContent=u.length?'Code '+v+' is already used by: '+u.slice(0,3).map(p=>p.en).join(', ')+(u.length>3?'…':'')+'. Both will show this code.':'';
+}
+// Resize the photo in the phone/browser (and optionally turn a white/grey background cream)
+async function onNpPhoto(){
+  const f=$('npFile').files[0];if(!f){npPhoto=null;return;}
+  try{
+    const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=URL.createObjectURL(f);});
+    const sc=Math.min(1,700/Math.max(img.width,img.height));
+    const w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+    let cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);
+    if($('npClean').checked)cv=creamBackground(cv);
+    const out=document.createElement('canvas'),s2=Math.min(1,420/Math.max(cv.width,cv.height));
+    out.width=Math.round(cv.width*s2);out.height=Math.round(cv.height*s2);
+    const ox=out.getContext('2d');ox.fillStyle='#fcf9f1';ox.fillRect(0,0,out.width,out.height);ox.drawImage(cv,0,0,out.width,out.height);
+    npPhoto=out.toDataURL('image/jpeg',0.85);
+    $('npPrev').innerHTML=`<img src="${npPhoto}" style="width:96px;height:96px;object-fit:contain;border-radius:10px">`;
+  }catch(e){npPhoto=null;toast('Could not read that photo');}
+}
+function creamBackground(cv){
+  const w=cv.width,h=cv.height,cx=cv.getContext('2d'),im=cx.getImageData(0,0,w,h),d=im.data;
+  // background colour = median of the border pixels
+  const rs=[],gs=[],bs=[],take=(x,y)=>{const i=(y*w+x)*4;rs.push(d[i]);gs.push(d[i+1]);bs.push(d[i+2]);};
+  for(let x=0;x<w;x+=2){take(x,0);take(x,h-1);}for(let y=0;y<h;y+=2){take(0,y);take(w-1,y);}
+  const med=a=>a.sort((p,q)=>p-q)[a.length>>1],bg=[med(rs),med(gs),med(bs)],bgMin=Math.min(...bg);
+  if(bgMin<170)return cv;                                  // not a light background — leave the photo as it is
+  const C=[252,249,241];let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4,r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    const dist=Math.max(Math.abs(r-bg[0]),Math.abs(g-bg[1]),Math.abs(b-bg[2]));
+    const light=mn>bgMin-45&&mx-mn<28;
+    let t=light?Math.max(0,1-dist/40):0;
+    if(mx-mn<20)t=Math.max(t,Math.min(1,Math.max(0,(mn-215)/30)));
+    d[i]=r*(1-t)+C[0]*t;d[i+1]=g*(1-t)+C[1]*t;d[i+2]=b*(1-t)+C[2]*t;
+    if(t<0.35){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  }
+  cx.putImageData(im,0,0);
+  if(x1<0||(x1-x0)*(y1-y0)<w*h*0.02)return cv;
+  const p=Math.round(0.03*Math.max(x1-x0,y1-y0));x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w-1,x1+p);y1=Math.min(h-1,y1+p);
+  const c2=document.createElement('canvas');c2.width=x1-x0+1;c2.height=y1-y0+1;c2.getContext('2d').drawImage(cv,x0,y0,c2.width,c2.height,0,0,c2.width,c2.height);
+  return c2;
+}
+async function saveNewProduct(){
+  const product={show:$('npShow').value.trim(),en:$('npEn').value.trim(),mr:$('npMr').value.trim(),cat:$('npCat').value,unit:$('npUnit').value};
+  const err=m=>{$('npErr').textContent=m;};
+  if(!/^\d{1,6}$/.test(product.show))return err('Enter a code (numbers only).');
+  if(product.en.length<2)return err('Enter the English name.');
+  if(!npEditing&&!npPhoto&&!confirm('Add without a photo? Customers will see a leaf icon.'))return;
+  if(npPhoto)product.photo=npPhoto;
+  $('npSave').disabled=true;$('npSave').textContent='Saving…';err('');
+  try{
+    await adminApi(npEditing?'editProduct':'addProduct',npEditing?{code:npEditing,product}:{product},{timeoutMs:60000});
+    toast(npEditing?'Product updated':'Product added — shows in the shop within a minute');
+    closeNewProduct();await loadProducts();
+  }catch(e){err(e.code==='PHOTO_SHARING_BLOCKED'?'Google Drive would not share the photo publicly (account setting). Try without a photo.':errText(e));}
+  finally{$('npSave').disabled=false;$('npSave').textContent=npEditing?'Save changes':'Add to shop';}
+}
+async function deleteProduct(code){
+  const p=getProduct(code);if(!p||!p.admin)return;
+  if(!confirm('Delete "'+p.en+'" from the shop? Its photo is moved to the Drive bin.'))return;
+  const card=$('prod-'+code);if(card)card.classList.add('saving');
+  try{await adminApi('deleteProduct',{code});toast('Product deleted');await loadProducts();}
+  catch(e){toast(errText(e));if(card)card.classList.remove('saving');}
 }
 async function setAvailable(code,on,el){
   const card=$('prod-'+code);card.classList.add('saving');
@@ -536,11 +665,11 @@ function getProduct(code){return PRODUCTS.find(p=>String(p.code)===String(code))
 // Product list, filtered by the search box; keeps the current choice
 function renderSabjiOptions(keep){
   const cur=keep||$('sjCode').value,q=norm($('sjSearch').value);
-  const match=p=>!q||norm([p.code,p.en,p.mr,...(p.aliases||[])].join(' ')).split(' ').some(w=>w.startsWith(q))||norm(p.en).includes(q);
+  const match=p=>!q||norm([p.show,p.en,p.mr,...(p.aliases||[])].join(' ')).split(' ').some(w=>w.startsWith(q))||norm(p.en).includes(q);
   let html='';
   CATEGORIES.forEach(c=>{
     const list=PRODUCTS.filter(p=>p.cat===c.key&&(match(p)||String(p.code)===cur));
-    if(list.length)html+=`<optgroup label="${esc(c.short)}">${list.map(p=>`<option value="${esc(p.code)}">${esc(p.code)} · ${esc(p.en)} (${esc(p.mr)})</option>`).join('')}</optgroup>`;
+    if(list.length)html+=`<optgroup label="${esc(c.short)}">${list.map(p=>`<option value="${esc(p.code)}">${esc(p.show)} · ${esc(p.en)} (${esc(p.mr)})</option>`).join('')}</optgroup>`;
   });
   $('sjCode').innerHTML=html||'<option value="">No match</option>';
   if(cur)$('sjCode').value=cur;

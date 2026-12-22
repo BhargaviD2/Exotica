@@ -14,7 +14,13 @@ const PRODUCTS_TAB = 'Products';
 // Orders tab columns (1-based positions are derived from this list — add new columns at the END)
 const ORDER_COLS = ['Received', 'Order ID', 'Status', 'Paid', 'Name', 'Phone', 'Mode',
                     'Address', 'Pincode', 'Items', 'Instructions', 'Item count', 'Data'];
-const PRODUCT_COLS = ['Code', 'English', 'Marathi', 'Category', 'Available', 'Extra names'];
+const PRODUCT_COLS = ['Code', 'English', 'Marathi', 'Category', 'Available', 'Extra names',
+                      'Unit', 'Shown code', 'Photo ID', 'Added in admin'];
+// Products added from the admin page get keys from here upwards (catalog.js uses lower numbers)
+const ADMIN_KEY_START = 1001;
+const CATEGORIES = ['essentials', 'fruits', 'vegetables', 'exotic', 'leafy'];
+const UNITS = ['gm', 'pav', 'kg', 'dozen', 'piece', 'bunch', 'packet', 'box'];
+const PHOTO_FOLDER = 'Exotica product photos';
 const STATUSES = ['Pending', 'Scheduled', 'Out for delivery', 'Delivered', 'Cancelled'];
 
 const OC = colIndex_(ORDER_COLS);     // e.g. OC['Status'] === 3
@@ -33,6 +39,8 @@ function setup() {
   orders.setColumnWidth(OC['Address'], 220);
   orders.hideColumns(OC['Data']);
   ensureTab_(ss, PRODUCTS_TAB, PRODUCT_COLS);
+  ensureProductHeaders_();
+  photoFolder_();                     // asks for Google Drive permission the first time
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('TOKEN_SECRET')) {
     props.setProperty('TOKEN_SECRET', Utilities.getUuid() + Utilities.getUuid());
@@ -81,6 +89,9 @@ function doPost(e) {
       case 'syncProducts': return json_(syncProducts_(body.products));
       case 'getSabji':     return json_({ ok: true, sabji: getSabji_() });
       case 'setSabji':     return json_(setSabji_(body.sabji));
+      case 'addProduct':   return json_(saveAdminProduct_(body.product, null));
+      case 'editProduct':  return json_(saveAdminProduct_(body.product, String(body.code || '')));
+      case 'deleteProduct':return json_(deleteAdminProduct_(String(body.code || '')));
     }
     return json_({ ok: false, error: 'UNKNOWN_ACTION' });
   } catch (err) {
@@ -96,7 +107,10 @@ function catalogue_() {
   if (hit) return JSON.parse(hit);
   const products = {};
   listProducts_().products.forEach(function (p) {
-    products[p.code] = { available: p.available, names: p.names };
+    const o = { available: p.available, names: p.names };
+    // products added from the admin page: the shop builds them from this
+    if (p.admin) o.def = { en: p.en, mr: p.mr, cat: p.cat, unit: p.unit, show: p.show, img: photoUrl_(p.photo) };
+    products[p.code] = o;
   });
   const s = getSabji_();
   const sabji = s && s.visible ? { code: s.code, price: s.price, per: s.per, note: s.note } : null;
@@ -287,6 +301,10 @@ function listProducts_() {
         cat: String(v[PC['Category'] - 1]),
         available: v[PC['Available'] - 1] !== false && String(v[PC['Available'] - 1]).toUpperCase() !== 'FALSE',
         names: splitNames_(v[PC['Extra names'] - 1]),
+        unit: String(v[PC['Unit'] - 1] || ''),
+        show: String(v[PC['Shown code'] - 1] || ''),
+        photo: String(v[PC['Photo ID'] - 1] || ''),
+        admin: v[PC['Added in admin'] - 1] === true || String(v[PC['Added in admin'] - 1]).toUpperCase() === 'TRUE',
       };
     }),
   };
@@ -323,6 +341,7 @@ function syncProducts_(list) {
       const mr = safe_(String(p.mr || '').slice(0, 80));
       const cat = safe_(String(p.cat || '').slice(0, 30));
       const have = existing[code];
+      if (have && have.admin) return;              // added from the admin page — leave it alone
       if (!have) {
         const row = [];
         row[PC['Code'] - 1] = Number(code);
@@ -344,6 +363,103 @@ function syncProducts_(list) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ───────────────────────── admin: add / edit / delete products ─────────────────────────
+/**
+ * p = {show, en, mr, cat, unit, photo?}  photo = "data:image/jpeg;base64,…" (already resized by the admin page)
+ * code = null → new product; otherwise the key of a product that was added from the admin page.
+ */
+function saveAdminProduct_(p, code) {
+  if (!p || typeof p !== 'object') fail_('BAD_REQUEST');
+  const en = String(p.en || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const mr = String(p.mr || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const cat = String(p.cat || '');
+  const unit = String(p.unit || '');
+  const show = String(p.show || '').trim();
+  if (en.length < 2) fail_('BAD_NAME');
+  if (CATEGORIES.indexOf(cat) < 0) fail_('BAD_CATEGORY');
+  if (UNITS.indexOf(unit) < 0) fail_('BAD_UNIT');
+  if (!/^\d{1,6}$/.test(show)) fail_('BAD_CODE');
+  ensureProductHeaders_();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = tab_(PRODUCTS_TAB);
+    const all = listProducts_().products;
+    let row, key, oldPhoto = '';
+    if (code) {
+      const have = all.filter(function (x) { return x.code === code; })[0];
+      if (!have || !have.admin) fail_('PRODUCT_NOT_FOUND');
+      row = have.row; key = code; oldPhoto = have.photo;
+    } else {
+      key = String(all.reduce(function (m, x) { return Math.max(m, Number(x.code) || 0); }, ADMIN_KEY_START - 1) + 1);
+      sh.appendRow([Number(key)]);
+      row = sh.getLastRow();
+      sh.getRange(row, PC['Available']).insertCheckboxes().setValue(true);
+      sh.getRange(row, PC['Added in admin']).setValue(true);
+    }
+    let photo = oldPhoto;
+    if (p.photo) {
+      photo = savePhoto_(String(p.photo), key, en);
+      if (oldPhoto) { try { DriveApp.getFileById(oldPhoto).setTrashed(true); } catch (e) {} }
+    }
+    sh.getRange(row, PC['English'], 1, 2).setValues([[safe_(en), safe_(mr)]]);
+    sh.getRange(row, PC['Category']).setValue(cat);
+    sh.getRange(row, PC['Unit']).setValue(unit);
+    sh.getRange(row, PC['Shown code']).setValue(text_(show));
+    sh.getRange(row, PC['Photo ID']).setValue(photo);
+    CacheService.getScriptCache().remove('catalogue');
+    return { ok: true, code: key, img: photoUrl_(photo) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function deleteAdminProduct_(code) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const have = listProducts_().products.filter(function (x) { return x.code === code; })[0];
+    if (!have || !have.admin) fail_('PRODUCT_NOT_FOUND');
+    if (have.photo) { try { DriveApp.getFileById(have.photo).setTrashed(true); } catch (e) {} }
+    tab_(PRODUCTS_TAB).deleteRow(have.row);
+    const s = getSabji_();
+    if (s && String(s.code) === code) { s.visible = false; PropertiesService.getScriptProperties().setProperty('SABJI', JSON.stringify(s)); }
+    CacheService.getScriptCache().remove('catalogue');
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Saves a JPEG photo in the "Exotica product photos" Drive folder, viewable by anyone with the link. */
+function savePhoto_(dataUrl, key, name) {
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/=]+)$/.exec(dataUrl);
+  if (!m) fail_('BAD_PHOTO');
+  const bytes = Utilities.base64Decode(m[2]);
+  if (bytes.length > 1500000) fail_('PHOTO_TOO_BIG');
+  const blob = Utilities.newBlob(bytes, 'image/' + m[1], key + ' ' + name.replace(/[^\w\s-]/g, '') + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]));
+  const file = photoFolder_().createFile(blob);
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+  catch (e) { file.setTrashed(true); fail_('PHOTO_SHARING_BLOCKED'); }
+  return file.getId();
+}
+function photoFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('PHOTO_FOLDER_ID');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {} }
+  const folder = DriveApp.createFolder(PHOTO_FOLDER);
+  props.setProperty('PHOTO_FOLDER_ID', folder.getId());
+  return folder;
+}
+function photoUrl_(id) { return id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w600' : ''; }
+
+/** Older sheets were made with fewer Products columns: add the missing headings. */
+function ensureProductHeaders_() {
+  const sh = tab_(PRODUCTS_TAB);
+  const head = sh.getRange(1, 1, 1, PRODUCT_COLS.length).getValues()[0];
+  PRODUCT_COLS.forEach(function (c, i) { if (String(head[i]) !== c) sh.getRange(1, i + 1).setValue(c).setFontWeight('bold'); });
 }
 
 // ───────────────────────── admin: sabji of the day ─────────────────────────
