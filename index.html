@@ -92,6 +92,10 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;color:#1c1c1
 .pc-mr{font-size:11px;color:#bbb}
 
 /* SIZE DROPDOWN */
+.custom-size input.need{border:1.5px solid #c0392b;background:#fdecea;animation:needsz .35s}
+.pc-size-select.need{border:1.5px solid #c0392b;background:#fdecea;animation:needsz .35s}
+@keyframes needsz{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.size-hint{font-size:11px;color:#c0392b;font-weight:700;margin-top:3px}
 .pc-size-select{width:100%;padding:5px 8px;border:.5px solid #d5cfc6;border-radius:7px;font-size:12px;font-family:inherit;background:#faf8f5;color:#1c1c1a;cursor:pointer;appearance:auto;margin-top:1px}
 .pc-size-select:focus{outline:none;border-color:#16481c}
 
@@ -456,13 +460,15 @@ function clampAmount(u,n){
 }
 function validAmount(u,n){const r=unitRule(u);n=Number(n);return !!r&&isFinite(n)&&n>=r.min&&n<=r.max;}
 // What "Custom…" starts with for a product
-function defaultCustom(p,sel){
-  if(isWeighted(p)){const g=resolveSize(p,sel).grams||250;return{custom:true,n:clampAmount('g',g),u:'g'};}
-  const u=/bunch/i.test(p.unit)?'bunch':'pcs';
+function defaultCustom(p,sel,keepAmount){
+  const u=isWeighted(p)?'g':/bunch/i.test(p.unit)?'bunch':'pcs';
+  if(!keepAmount)return{custom:true,n:null,u};       // empty box showing '—' — the customer types the amount
+  if(u==='g'){const g=resolveSize(p,sel).grams||250;return{custom:true,n:clampAmount('g',g),u};}
   return{custom:true,n:unitRule(u).start,u};
 }
 // Clean up a saved selection (also reads the older {custom,g} format)
 function cleanSel(sel){
+  if(sel&&sel.none)return{i:0};      // only drafts may be empty; anything saved gets a real size
   if(sel&&sel.custom){
     const u=sel.u||'g',n=sel.u?sel.n:sel.g;
     const c=clampAmount(u,n);return c==null?{i:0}:{custom:true,n:c,u};
@@ -504,7 +510,8 @@ function clampQty(n){return Math.min(CONFIG.maxQty,Math.max(1,parseInt(n,10)||1)
 const CART_VERSION=2;   // 2: product keys renumbered (Dec 2026)
 let cart={},draft={},delMode='pickup',orderNote='',currentCat='vegetables',prevView='homeView',placing=false;
 
-function cardState(pid){return cart[pid]||draft[pid]||(draft[pid]={qty:0,sel:{i:0}});}
+function startSel(p){return{i:0};}
+function cardState(pid){return cart[pid]||draft[pid]||(draft[pid]={qty:0,sel:startSel(getProduct(pid))});}
 function saveCart(){store.set(KEYS.cart,{v:CART_VERSION,items:cart,delMode,note:orderNote,at:Date.now()});}
 function loadCart(){
   const d=store.get(KEYS.cart,null);
@@ -567,14 +574,15 @@ function productCardHTML(p){
     const r=unitRule(st.sel.u);
     customCtl=`<div class="custom-size">
         <input type="number" inputmode="${st.sel.u==='kg'?'decimal':'numeric'}" min="${r.min}" max="${r.max}" step="${r.step}"
-          value="${esc(st.sel.n)}" aria-label="Custom amount"
+          value="${st.sel.n==null?'':esc(st.sel.n)}" placeholder="—" aria-label="Custom amount"
           oninput="onCustomAmount('${pid}',this.value,false)" onchange="onCustomAmount('${pid}',this.value,true)">
         <select class="cu-unit" aria-label="Unit" onchange="onCustomUnit('${pid}',this.value)">
           ${Object.keys(CONFIG.customUnits).map(u=>`<option value="${esc(u)}" ${u===st.sel.u?'selected':''}>${esc(CONFIG.customUnits[u].label)}</option>`).join('')}
         </select></div>`;
   }
   const sizeCtl=`<select class="pc-size-select" aria-label="Size" onchange="onSizeChange('${pid}',this.value)">
-        ${sizes.map((s,i)=>`<option value="${i}" ${!custom&&st.sel.i===i?'selected':''}>${esc(s.label)}</option>`).join('')}
+        ${st.sel.none?'<option value="none" selected>—</option>':''}
+        ${sizes.map((s,i)=>`<option value="${i}" ${!custom&&!st.sel.none&&st.sel.i===i?'selected':''}>${esc(s.label)}</option>`).join('')}
         ${p.unit==='box'?'':`<option value="custom" ${custom?'selected':''}>Custom…</option>`}
       </select>${customCtl}`;
   return `<div class="product-card" data-pid="${pid}">
@@ -614,7 +622,7 @@ function afterCardChange(pid){if(cart[pid])saveCart();updateStrips();}
 function onSizeChange(pid,val){
   const p=getProduct(pid);if(!p)return;
   const st=cardState(pid);
-  st.sel=val==='custom'?defaultCustom(p,st.sel):{i:parseInt(val,10)||0};
+  st.sel=val==='custom'?defaultCustom(p,st.sel,!!cart[pid]):val==='none'?{none:true}:{i:parseInt(val,10)||0};
   refreshCard(pid);afterCardChange(pid);
   if(val==='custom')focusCustom(pid);
 }
@@ -629,6 +637,7 @@ function onCustomAmount(pid,val,commit){
     const n=clampAmount(u,val)??st.sel.n;st.sel.n=n;
     eachCard(pid,el=>{const i=el.querySelector('.custom-size input');if(i){i.value=n;i.classList.remove('bad');}});
   }else{
+    if(String(val).trim()===''){st.sel.n=null;eachCard(pid,el=>{const i=el.querySelector('.custom-size input');if(i)i.classList.remove('bad');});return;}
     const ok=validAmount(u,val);
     eachCard(pid,el=>{const i=el.querySelector('.custom-size input');if(i)i.classList.toggle('bad',!ok);});
     if(!ok)return;
@@ -640,9 +649,9 @@ function onCustomUnit(pid,u){
   const st=cardState(pid);if(!st.sel.custom||!unitRule(u))return;
   const from=st.sel.u,n=st.sel.n;
   // g <-> kg keeps the same weight; other changes start from the unit's usual amount
-  let next=unitRule(u).start;
-  if(from==='g'&&u==='kg')next=n/1000;
-  else if(from==='kg'&&u==='g')next=n*1000;
+  let next=n==null?null:unitRule(u).start;
+  if(n!=null&&from==='g'&&u==='kg')next=n/1000;
+  else if(n!=null&&from==='kg'&&u==='g')next=n*1000;
   st.sel={custom:true,u,n:clampAmount(u,next)};
   refreshCard(pid);afterCardChange(pid);focusCustom(pid);
 }
@@ -656,9 +665,28 @@ function chQty(pid,d){
   st.qty=n;
   updateCardBits(pid);afterCardChange(pid);
 }
+function askForSize(pid){
+  eachCard(pid,el=>{
+    const sel=el.querySelector('.pc-size-select');if(!sel)return;
+    sel.classList.remove('need');void sel.offsetWidth;sel.classList.add('need');
+    let h=el.querySelector('.size-hint');
+    if(!h){h=document.createElement('div');h.className='size-hint';h.textContent='Please choose a size';sel.insertAdjacentElement('afterend',h);}
+  });
+}
+function askForAmount(pid){
+  eachCard(pid,el=>{
+    const inp=el.querySelector('.custom-size input');if(!inp)return;
+    inp.classList.remove('need');void inp.offsetWidth;inp.classList.add('need');
+    let h=el.querySelector('.size-hint');
+    if(!h){h=document.createElement('div');h.className='size-hint';h.textContent='Please enter an amount';el.querySelector('.custom-size').insertAdjacentElement('afterend',h);}
+    inp.focus();
+  });
+}
 function addCart(pid){
   const p=getProduct(pid);if(!isAvailable(p))return;
   const st=cardState(pid);
+  if(st.sel.none){askForSize(pid);return;}
+  if(st.sel.custom&&!(Number(st.sel.n)>0)){askForAmount(pid);return;}
   if(!(st.qty>0))st.qty=1;   // Add with 0 selected adds one
   cart[pid]={qty:st.qty,sel:{...st.sel}};
   delete draft[pid];
@@ -711,7 +739,7 @@ function openCategory(cat,fromHistory){
   showView('listView');
   // Wait for this category's photos, but never longer than CONFIG.imageWaitMs
   const timeout=new Promise(r=>setTimeout(r,CONFIG.imageWaitMs));
-  Promise.race([preloadProducts(prods),timeout]).finally(()=>{
+  Promise.race([preloadProducts(prods,true),timeout]).finally(()=>{
     if(token!==openToken)return;   // user has since opened another category
     renderProductList(cat,$('listSearch').value);
   });
@@ -1081,27 +1109,48 @@ function markImgLoaded(el){
   el.classList.add('loaded');
   const src=el.getAttribute('src');if(src)loadedImages.add(src);
 }
-function preloadProduct(p){
+// Photo loading: the category being opened always goes first; the rest of the catalogue is
+// fetched quietly in the background, a few at a time, so it never holds up what's on screen.
+const PRELOAD_PARALLEL=4;
+let urgentQueue=[],backgroundQueue=[],photosLoading=0;
+function preloadProduct(p,urgent){
   if(!p||!p.img)return Promise.resolve();
-  if(imagePreloads.has(p.img))return imagePreloads.get(p.img);
-  const promise=new Promise(resolve=>{
-    const img=new Image();
-    img.onload=async()=>{
-      try{await img.decode();}catch(e){}
-      loadedImages.add(p.img);
-      resolve();
-    };
-    img.onerror=()=>resolve();
-    img.src=p.img;
-  });
-  imagePreloads.set(p.img,promise);
+  const have=imagePreloads.get(p.img);
+  if(have){
+    if(urgent&&have.job&&!have.job.started){   // still waiting in the background line → move to the front
+      backgroundQueue=backgroundQueue.filter(j=>j!==have.job);urgentQueue.push(have.job);pumpPhotos();
+    }
+    return have;
+  }
+  let job;
+  const promise=new Promise(resolve=>{job={src:p.img,resolve,started:false};});
+  promise.job=job;imagePreloads.set(p.img,promise);
+  (urgent?urgentQueue:backgroundQueue).push(job);
+  pumpPhotos();
   return promise;
 }
-function preloadProducts(products){
-  return Promise.all((products||[]).filter(p=>p.img).map(preloadProduct));
+function pumpPhotos(){
+  // urgent photos may use more connections; background ones only start when nothing urgent waits
+  while(urgentQueue.length&&photosLoading<PRELOAD_PARALLEL*2)startPhoto(urgentQueue.shift());
+  while(!urgentQueue.length&&backgroundQueue.length&&photosLoading<PRELOAD_PARALLEL)startPhoto(backgroundQueue.shift());
+}
+function startPhoto(job){
+  job.started=true;photosLoading++;
+  const img=new Image();
+  const done=async ok=>{
+    if(ok){try{await img.decode();}catch(e){}loadedImages.add(job.src);}
+    photosLoading--;job.resolve();pumpPhotos();
+  };
+  img.onload=()=>done(true);img.onerror=()=>done(false);
+  img.src=job.src;
+}
+function preloadProducts(products,urgent){
+  return Promise.all((products||[]).filter(p=>p.img).map(p=>preloadProduct(p,urgent)));
 }
 function warmImageCache(){
-  preloadProducts(PRODUCTS);
+  // home-page category photos first, then everything else
+  const covers=CATEGORIES.map(c=>getProduct(c.cover)).filter(Boolean);
+  preloadProducts(covers.concat(PRODUCTS),false);
 }
 
 // ═══════════════════════════════════════
